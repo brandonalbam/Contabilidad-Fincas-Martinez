@@ -1625,6 +1625,21 @@ function detalleFincasModal(){
      {label:'Aplicar',cls:'btn primary',fn:()=>{ui.dtFincas=(window._iSel||[]).slice();closeModal();renderDetalle();}}]);
   _iFincasRender();
 }
+/* Hoja vertical: así la llena completa también al imprimir/guardar desde el celular (que usa A4 vertical).
+   Las categorías van seguidas: una categoría que no cabe continúa en la página siguiente (con el encabezado de la tabla repetido). */
+const DETALLE_PRINT_CSS=`@page{size:A4 portrait;margin:9mm 8mm}
+.report-sec{padding:12px 4px 4px!important}
+.report-sec table{table-layout:auto}
+.report-sec th{font-size:7.6px!important;letter-spacing:.4px!important;padding:5px 5px!important;white-space:nowrap}
+.report-sec td{font-size:8.6px!important;padding:4px 5px!important;line-height:1.3}
+.report-sec td.wrap{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere}
+.report-sec td:nth-child(3){width:30%}
+.report-sec td:nth-child(5){width:18%}
+.report-sec .chip{font-size:7px!important;padding:0 4px!important}
+.report-sec .fdot{white-space:nowrap}
+.report-sec .cat-h{margin:12px 0 5px!important}
+.report-sec .tablewrap,.report-sec table,.report-sec tbody{break-inside:auto!important;page-break-inside:auto!important}
+.report-sec .sec-title{margin-top:14px!important}`;
 function printDetalle(){
   const d=detalleData();
   const range=(d.from||d.to)?((d.from?fmtFecha(d.from):'inicio')+'  —  '+(d.to?fmtFecha(d.to):'hoy')):'Todo el periodo';
@@ -1632,7 +1647,7 @@ function printDetalle(){
   const bal=d.ingTot-d.egrTot;
   const head=`<div class="rep-head"><div><div class="rh-brand">${REP_MARK}Frutas La Estrella · Detalle por categoría</div><h2>${esc(titulo)}</h2><div class="rh-sub">${range}</div></div>
      <div class="rh-meta"><b>Balance ${fmt(bal)}</b><br>Ingresos ${fmt(d.ingTot)}<br>Egresos ${fmt(d.egrTot)}<br>Emitido ${fmtFecha(todayISO())}</div></div>`;
-  printIsolated(head+'<div class="report-sec">'+detalleBodyHTML(d)+'</div>','Detalle · '+titulo,'@page{size:A4 landscape;margin:8mm}');
+  printIsolated(head+'<div class="report-sec">'+detalleBodyHTML(d)+'</div>','Detalle · '+titulo,DETALLE_PRINT_CSS);
 }
 
 /* ===== aggregations ===== */
@@ -5007,10 +5022,11 @@ function execifyHTML(bodyHTML){
   });
   let n=0;
   host.querySelectorAll('.sec-title').forEach(st=>{
-    n++;const t=st.textContent.replace(/\s+/g,' ').trim();
+    n++;const bEl=st.querySelector(':scope > b');const tot=bEl?bEl.textContent.replace(/\s+/g,' ').trim():'';if(bEl)bEl.remove();
+    const t=st.textContent.replace(/\s+/g,' ').trim();
     const d=document.createElement('div');d.className='ex-h';
     if(st.style&&st.style.marginTop)d.style.marginTop=st.style.marginTop;
-    d.innerHTML=`<span class="ex-n">${String(n).padStart(2,'0')}</span><div><h3>${esc(t)}</h3></div>`;
+    d.innerHTML=`<span class="ex-n">${String(n).padStart(2,'0')}</span><div style="flex:1;min-width:0"><h3>${esc(t)}</h3></div>${tot?`<b class="ex-tot">${esc(tot)}</b>`:''}`;
     st.replaceWith(d);
   });
   const foot=document.createElement('footer');foot.className='ex-foot';
@@ -7816,6 +7832,7 @@ body{background:#e9edea}
 .ex-sec.brk{break-before:auto}
 .ex-h{display:flex;align-items:flex-start;gap:14px;border-bottom:1.5px solid #1b2620;padding-bottom:8px;margin-bottom:14px;break-after:avoid}
 .ex-n{font-family:Georgia,serif;font-size:22px;color:#c9a227;line-height:1;min-width:30px}
+.ex-h .ex-tot{margin-left:auto;font-size:15px;font-weight:700;color:#0f2a1b;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ex-h h3{font-size:15px;font-weight:700;letter-spacing:.2px;text-transform:uppercase;color:#0f2a1b}
 .ex-h p{font-size:10.5px;color:#6b7a71;margin-top:1px}
 .ex-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
