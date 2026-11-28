@@ -1556,6 +1556,8 @@ function perfilEdit(id){
 }
 function perfilDel(id){const p=perfiles().find(x=>x.id===id);confirmModal('Eliminar perfil',`Se eliminará el perfil ${p?esc(p.n):''}. Los datos de la app no se borran.`,async()=>{CFG.perfiles=perfiles().filter(x=>x.id!==id);if(ui.perfilId===id)ui.perfilId='';await persistCfg();closeModal();renderConfig();toast('Perfil eliminado');});}
 
+/* Nombres de las fincas elegidas para los títulos: «CUBILLOS y LOTE YULI», «A, B y C» (en el orden de Configuración) */
+function fincasNombres(sel){const L=CFG.fincas.filter(f=>sel.includes(f));return L.length<=1?(L[0]||''):L.slice(0,-1).join(', ')+' y '+L[L.length-1];}
 /* ===== DETALLE por categoría ===== */
 function detalleData(){
   const fincas=Array.isArray(ui.dtFincas)?ui.dtFincas.filter(f=>CFG.fincas.includes(f)):[];
@@ -1627,7 +1629,7 @@ function detalleFincasModal(){
 }
 /* Hoja vertical: así la llena completa también al imprimir/guardar desde el celular (que usa A4 vertical).
    Las categorías van seguidas: una categoría que no cabe continúa en la página siguiente (con el encabezado de la tabla repetido). */
-const DETALLE_PRINT_CSS=`@page{size:A4 portrait;margin:9mm 8mm}
+const DETALLE_PRINT_CSS=`@page{size:portrait;margin:9mm 8mm}
 .report-sec{padding:12px 4px 4px!important}
 .report-sec table{table-layout:auto}
 .report-sec th{font-size:7.6px!important;letter-spacing:.4px!important;padding:5px 5px!important;white-space:nowrap}
@@ -1643,7 +1645,7 @@ const DETALLE_PRINT_CSS=`@page{size:A4 portrait;margin:9mm 8mm}
 function printDetalle(){
   const d=detalleData();
   const range=(d.from||d.to)?((d.from?fmtFecha(d.from):'inicio')+'  —  '+(d.to?fmtFecha(d.to):'hoy')):'Todo el periodo';
-  const titulo=d.fincas.length===0?'Todas las fincas':d.fincas.length===1?d.fincas[0]:d.fincas.length+' fincas';
+  const titulo=d.fincas.length===0?'Todas las fincas':fincasNombres(d.fincas);
   const bal=d.ingTot-d.egrTot;
   const head=`<div class="rep-head"><div><div class="rh-brand">${REP_MARK}Frutas La Estrella · Detalle por categoría</div><h2>${esc(titulo)}</h2><div class="rh-sub">${range}</div></div>
      <div class="rh-meta"><b>Balance ${fmt(bal)}</b><br>Ingresos ${fmt(d.ingTot)}<br>Egresos ${fmt(d.egrTot)}<br>Emitido ${fmtFecha(todayISO())}</div></div>`;
@@ -7534,7 +7536,7 @@ function renderInforme(){
   const from=ui.iFrom, to=ui.iTo, desc=ui.iDesc;
   const single=selFincas.length===1;
   const finca=single?selFincas[0]:'';
-  const title=selFincas.length===0?'Consolidado de fincas':single?esc(selFincas[0]):'Consolidado de '+selFincas.length+' fincas';
+  const title=selFincas.length===0?'Consolidado de fincas':single?esc(selFincas[0]):'Consolidado de '+esc(fincasNombres(selFincas));
   const fincaBtn=selFincas.length===0?'Todas las fincas':single?esc(selFincas[0]):selFincas.length+' fincas seleccionadas';
   document.getElementById('topctl').innerHTML=`
    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap" class="no-print">
@@ -7652,7 +7654,7 @@ function informeData(){
   const selFincas=Array.isArray(ui.iFincas)?ui.iFincas.filter(f=>CFG.fincas.includes(f)):[];
   const from=ui.iFrom,to=ui.iTo,desc=+ui.iDesc||0;
   const single=selFincas.length===1,finca=single?selFincas[0]:'';
-  const scope=selFincas.length===0?'Consolidado de todas las fincas':single?selFincas[0]:('Consolidado de '+selFincas.length+' fincas');
+  const scope=selFincas.length===0?'Consolidado de todas las fincas':single?selFincas[0]:('Consolidado de '+fincasNombres(selFincas));
   const inSel=m=>(selFincas.length===0||selFincas.includes(m.fi))&&inRange(m.f,from,to);
   const a=agg(inSel);const utiDesc=a.uti*desc,utiFinal=a.uti-utiDesc;
   const msMap={};let nTx=0;const egCat={},inCat={};
