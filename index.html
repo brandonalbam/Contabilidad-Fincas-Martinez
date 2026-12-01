@@ -3400,7 +3400,7 @@ function waInterpret(line,msg,defFi,ctx){
     if(fn){const key=/novillo|vaca|ternero/.test(fn)?'ganado':fn;d.c=cats.find(c=>vzNorm(c).includes(key))||'';}
     if(!d.c&&fru){const cnt={};MOVS.forEach(m=>{if(m.t==='I'&&m.fruta&&m.c&&(!d.fi||m.fi===d.fi))cnt[m.c]=(cnt[m.c]||0)+1;});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
       d.c=(top&&cats.includes(top[0])?top[0]:'')||(ui.frCat&&cats.includes(ui.frCat)?ui.frCat:'');if(d.c&&d.fruta)d.warn.push('Revisa qué fruta se vendió (categoría)');}}
-  if(!d.c&&t==='E'){const nc=n+' '+vzNorm(ctx.hd||'');for(const[re,cre]of WA_CATS){if(re.test(nc)){const c=cats.find(x=>cre.test(vzNorm(x)));if(c){d.c=c;break;}}}}
+  if(!d.c&&t==='E'){const nc=n+' '+vzNorm(ctx.hd||'');for(const[re,cre]of WA_CATS){if(re.test(nc)){const c=cats.find(x=>cre.test(vzNorm(x))&&!/^otros/i.test(x))||cats.find(x=>cre.test(vzNorm(x)));if(c){d.c=c;break;}}}}
   if(!d.c&&t==='E'&&r.co){const cnt={};MOVS.forEach(m=>{if(m.t==='E'&&m.c&&m.co&&vzNorm(m.co)===vzNorm(r.co))cnt[m.c]=(cnt[m.c]||0)+1;});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top&&cats.includes(top[0]))d.c=top[0];}
   if(!d.c&&r.c&&cats.includes(r.c)&&vzNorm(r.c).split(/[^a-zñ]+/).some(w=>w.length>=4&&n.includes(w.slice(0,Math.max(4,w.length-2))))&&!(/\bfactura\b/.test(n)&&/servicios/i.test(r.c)&&!/\b(luz|agua|energia|gas|internet)\b/.test(n)))d.c=r.c;
   if(!d.c)d.c=waCatFromHistory(t,n);
