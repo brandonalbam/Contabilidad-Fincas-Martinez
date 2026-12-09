@@ -1273,7 +1273,7 @@ let TAREAS=[], tseq=1;
 let PRESTAMOS=[], preseq=1;
 const MES_ABV=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 const MES_FULL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-let ui={view:'dash',
+let ui={view:'movs',/* al abrir o recargar, siempre Movimientos */
   dashFrom:'2026-01-01',dashTo:'2026-12-31',
   mFinca:'',mTipo:'',mEstado:'',mQ:'',mPeriodo:'',mQuien:'',mPage:1,
   rYear:2026, fFinca:'FRUTEXCOL',fFrom:'2026-01-01',fTo:'2026-12-31',fDesc:0.15,
@@ -1503,7 +1503,7 @@ function perfilLogin(id){const p=perfiles().find(x=>x.id===id);if(!p)return;
   }else setPerfilActivo(id);
 }
 function perfilPinTry(id){const p=perfiles().find(x=>x.id===id);if(!p)return;const el=document.getElementById('pf_pin_in');const v=(el?el.value:'').trim();if(v!==String(p.pin)){toast('PIN incorrecto');return;}closeModal();setPerfilActivo(id);}
-async function setPerfilActivo(id){ui.perfilId=id;ui.needLogin=false;await Store.set('perfilActivo',id);const fv=firstAllowedView();ui.view=fv||'dash';render();if(ui._sharePending)setTimeout(shareInbox,300);const p=perfilActivo();toast('Bienvenido'+(p?', '+p.n:''));}
+async function setPerfilActivo(id){ui.perfilId=id;ui.needLogin=false;await Store.set('perfilActivo',id);const fv=firstAllowedView();ui.view=perfilCanView('movs')?'movs':(fv||'dash');render();if(ui._sharePending)setTimeout(shareInbox,300);const p=perfilActivo();toast('Bienvenido'+(p?', '+p.n:''));}
 function logoutPerfil(){ui.perfilId='';ui.needLogin=true;Store.set('perfilActivo','');render();}
 function perfilesPanel(){
   const list=perfiles();
