@@ -4352,24 +4352,44 @@ function abonoDel(id,oi){
 }
 
 /* ===== RESUMEN POR FINCA ===== */
+/* Resumen por finca: periodo de mes/año a mes/año (ui.rFrom / ui.rTo en formato AAAA-MM) */
+function rsSetFrom(v){ui.rFrom=v;renderResumen();}
+function rsSetTo(v){ui.rTo=v;renderResumen();}
+function rsYear(y){ui.rFrom=y+'-01';ui.rTo=y+'-12';renderResumen();}
 function renderResumen(){
-  const years=[...new Set(MOVS.map(m=>(m.f||'').slice(0,4)).filter(Boolean))].sort();
-  document.getElementById('topctl').innerHTML=`<div class="field"><label>Año</label><select class="input" onchange="ui.rYear=+this.value;renderResumen()">${years.map(y=>`<option ${ui.rYear==y?'selected':''}>${y}</option>`).join('')}</select></div>`;
+  if(!ui.rFrom||!ui.rTo){ui.rFrom=ui.rYear+'-01';ui.rTo=ui.rYear+'-12';}
+  if(ui.rFrom>ui.rTo){const t=ui.rFrom;ui.rFrom=ui.rTo;ui.rTo=t;}
+  const ys=new Set(MOVS.map(m=>(m.f||'').slice(0,4)).filter(Boolean));ys.add(String(new Date().getFullYear()));ys.add(ui.rFrom.slice(0,4));ys.add(ui.rTo.slice(0,4));
+  const years=[...ys].sort();
+  const mesSel=(val,fn)=>{const yy=val.slice(0,4),mm=val.slice(5,7);
+    return `<div style="display:flex;gap:6px"><select class="input" style="min-width:132px" onchange="${fn}('${yy}-'+this.value)">${MES_FULL.map((m,i)=>{const k=String(i+1).padStart(2,'0');return `<option value="${k}" ${mm===k?'selected':''}>${m.charAt(0).toUpperCase()+m.slice(1)}</option>`;}).join('')}</select>`
+      +`<select class="input" style="min-width:92px" onchange="${fn}(this.value+'-${mm}')">${years.map(y=>`<option ${yy===y?'selected':''}>${y}</option>`).join('')}</select></div>`;};
+  const fullYear=ui.rFrom.slice(5)==='01'&&ui.rTo.slice(5)==='12'&&ui.rFrom.slice(0,4)===ui.rTo.slice(0,4)?ui.rFrom.slice(0,4):'';
+  document.getElementById('topctl').innerHTML=`<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+    <div class="field"><label>Desde</label>${mesSel(ui.rFrom,'rsSetFrom')}</div>
+    <div class="field"><label>Hasta</label>${mesSel(ui.rTo,'rsSetTo')}</div>
+    <div class="field"><label>Año completo</label><select class="input" onchange="if(this.value)rsYear(this.value)"><option value="">—</option>${years.map(y=>`<option ${fullYear===y?'selected':''}>${y}</option>`).join('')}</select></div></div>`;
+  /* meses del periodo */
+  const cols=[];{let y=+ui.rFrom.slice(0,4),mo=+ui.rFrom.slice(5,7);const ey=+ui.rTo.slice(0,4),em=+ui.rTo.slice(5,7);
+    while(y<ey||(y===ey&&mo<=em)){cols.push(y+'-'+String(mo).padStart(2,'0'));mo++;if(mo>12){mo=1;y++;}}}
+  const idx={};cols.forEach((k,i)=>idx[k]=i);const multiYear=cols.length&&cols[0].slice(0,4)!==cols[cols.length-1].slice(0,4);
   const rows=CFG.fincas.map(fi=>{
-    const months=Array(12).fill(0);
-    for(const m of MOVS){if(m.fi!==fi||!(m.f||'').startsWith(ui.rYear+''))continue;const mo=+m.f.slice(5,7)-1;months[mo]+=(m.t==='I'?1:-1)*(+m.tot||0);}
+    const months=Array(cols.length).fill(0);
+    for(const m of MOVS){if(m.fi!==fi)continue;const i=idx[(m.f||'').slice(0,7)];if(i==null)continue;months[i]+=(m.t==='I'?1:-1)*(+m.tot||0);}
     return{fi,months,total:months.reduce((a,b)=>a+b,0)};
   });
-  const colTot=Array(12).fill(0);rows.forEach(r=>r.months.forEach((v,i)=>colTot[i]+=v));
+  const colTot=Array(cols.length).fill(0);rows.forEach(r=>r.months.forEach((v,i)=>colTot[i]+=v));
   const grand=colTot.reduce((a,b)=>a+b,0);
   const cell=v=>`<td class="r tnum ${v>0?'cellpos':v<0?'cellneg':'cellzero'}">${v?fmtK(v):'·'}</td>`;
+  const mLab=k=>MES_ABV[+k.slice(5,7)-1]+(multiYear?` <span style="opacity:.7">${k.slice(2,4)}</span>`:'');
+  const perTxt=fullYear?fullYear:`${MES_ABV[+ui.rFrom.slice(5,7)-1]} ${ui.rFrom.slice(0,4)} – ${MES_ABV[+ui.rTo.slice(5,7)-1]} ${ui.rTo.slice(0,4)}`;
   document.getElementById('content').innerHTML=`
    <div class="card"><div class="tablewrap"><table class="matrix"><thead><tr>
-     <th>Finca</th>${MES_ABV.map(m=>`<th class="r">${m}</th>`).join('')}<th class="r">Total ${ui.rYear}</th></tr></thead>
+     <th>Finca</th>${cols.map(k=>`<th class="r">${mLab(k)}</th>`).join('')}<th class="r">Total ${perTxt}</th></tr></thead>
      <tbody>${rows.map(r=>`<tr><td><span class="fdot"><i style="background:${fincaColor(r.fi)}"></i>${esc(r.fi)}</span></td>${r.months.map(cell).join('')}<td class="r tnum tot ${r.total>0?'cellpos':r.total<0?'cellneg':'cellzero'}">${r.total?fmt(r.total):'·'}</td></tr>`).join('')}
      <tr class="sumrow"><td>TOTAL</td>${colTot.map(v=>`<td class="r tnum ${v>=0?'cellpos':'cellneg'}">${v?fmtK(v):'·'}</td>`).join('')}<td class="r tnum ${grand>=0?'cellpos':'cellneg'}">${fmt(grand)}</td></tr>
      </tbody></table></div></div>
-   <div class="note">Cada celda muestra la <b>utilidad neta</b> del mes (ingresos − egresos). Valores en verde son positivos, en rojo negativos. Cifras abreviadas (k = mil, M = millón); la columna y fila de totales muestran el valor exacto.</div>`;
+   <div class="note">Cada celda muestra la <b>utilidad neta</b> del mes (ingresos − egresos) entre <b>${perTxt}</b>${cols.length>1?` (${cols.length} meses)`:''}. Valores en verde son positivos, en rojo negativos. Cifras abreviadas (k = mil, M = millón); la columna y fila de totales muestran el valor exacto.</div>`;
 }
 
 /* ===== FICHA POR FINCA ===== */
