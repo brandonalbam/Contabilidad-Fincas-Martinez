@@ -1043,6 +1043,65 @@ img{max-width:100%}
 .menubtn{display:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);align-items:center;justify-content:center}
 .menubtn svg{width:19px;height:19px}
 </style>
+<style id="ganCSS">
+/* ===== Ganadería ===== */
+.gan-row{cursor:pointer}
+.gan-ck{width:17px;height:17px;accent-color:var(--green);cursor:pointer;vertical-align:middle}
+.gan-bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-left:3px solid var(--green)}
+.gan-bulk .spacer{flex:1}
+.gan-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.gan-ch b{display:block;font-size:15px;color:var(--ink)}
+.gan-ch span{font-size:12px;color:var(--muted)}
+.gan-ch-act{display:flex;gap:4px}
+.gan-ch-act .iconbtn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.gan-ch-act .iconbtn svg{width:18px;height:18px}
+table.gan-edad td,table.gan-edad th{padding:11px 16px}
+table.gan-edad tr.gan-tot td{border-top:2px solid var(--line)}
+.gan-codes{display:flex;flex-wrap:wrap;gap:6px}
+.gan-code{font-size:12px;padding:4px 9px;border-radius:7px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);cursor:pointer;white-space:nowrap}
+.gan-code b{color:var(--ink)}
+.gan-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.gan-pill{padding:8px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);min-width:90px}
+.gan-pill span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
+.gan-pill b{font-size:14px;color:var(--ink)}
+.gan-acts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.gan-acts .btn svg,.gan-bulk .btn svg{width:15px;height:15px}
+.gan-tl{display:flex;flex-direction:column}
+.gan-tl-it{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.gan-tl-it>span{color:var(--muted);font-size:12.5px}
+.gan-tl-it .iconbtn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint)}
+.gan-tl-it .iconbtn svg{width:15px;height:15px}
+.gan-minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gan-minis div{padding:8px 10px;border-radius:9px;background:var(--surface2);border:1px solid var(--line)}
+.gan-minis span{display:block;font-size:11px;color:var(--muted)}
+.gan-minis b{font-size:17px;color:var(--ink)}
+.gan-lote .ph .iconbtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.gan-lote .ph .iconbtn svg{width:16px;height:16px}
+.gan-sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--ink)}
+.gan-sw input{width:18px;height:18px;accent-color:var(--green)}
+.gan-lotechk{display:flex;flex-wrap:wrap;gap:6px}
+.gan-lotechk label{cursor:pointer}
+.gan-lotechk input{position:absolute;opacity:0;pointer-events:none}
+.gan-lotechk span{display:inline-block;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface2);font-size:13px;color:var(--muted);transition:.15s}
+.gan-lotechk span i{font-style:normal;opacity:.7;margin-left:3px}
+.gan-lotechk input:checked+span{background:var(--green-soft);border-color:var(--green);color:var(--ink)}
+.gan-pick textarea{width:100%;resize:vertical}
+.gan-pick-res{margin-top:10px}
+.gan-pick-n{font-size:13px;color:var(--muted)}
+.gan-pick-n b{color:var(--ink);font-size:15px}
+.gan-ent-row{display:grid;grid-template-columns:1.1fr 1fr 1.2fr 1.3fr;gap:6px;margin-bottom:6px}
+.gan-bar{margin-bottom:12px}
+.gan-bar-h{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+.empty .btn svg{width:16px;height:16px}
+@media (max-width:760px){
+  .content .gan-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  .gan-kpis .kpi.lead{grid-column:1/-1}
+  .gan-sm-hide{display:none}
+  .gan-ent-row{grid-template-columns:1fr 1fr}
+  .gan-tl-it{grid-template-columns:80px 1fr auto}
+  .gan-minis{grid-template-columns:repeat(2,1fr)}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1066,6 +1125,11 @@ img{max-width:100%}
       <a data-view="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg><span>Pedidos</span></a>
       <a data-view="tareas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Cosas pendientes</span></a>
       <a data-view="canast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Préstamo canastillas</span></a>
+      <div class="nav-label">Ganadería</div>
+      <a data-view="gan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c0-2 1.5-3 3-3h10c1.5 0 3 1 3 3"/><path d="M5 8l-2-3M19 8l2-3"/><rect x="5" y="8" width="14" height="8" rx="4"/><path d="M9 16v3M15 16v3"/></svg><span>Inventario</span></a>
+      <a data-view="ganrep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Reproducción</span></a>
+      <a data-view="gansan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4"/><path d="M17 7l3-3"/><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/><path d="M9 11l4 4"/><path d="M5 19l-3 3"/><path d="M14 4l6 6"/></svg><span>Sanidad</span></a>
+      <a data-view="ganpes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M12 3v4"/><path d="M5 7l-3 7a4 4 0 0 0 6 0z"/><path d="M19 7l-3 7a4 4 0 0 0 6 0z"/><path d="M8 21h8"/><path d="M12 7v14"/></svg><span>Pesajes y ventas</span></a>
       <div class="nav-label">Análisis</div>
       <a data-view="informe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="18" x2="8" y2="13"/><line x1="12" y1="18" x2="12" y2="11"/><line x1="16" y1="18" x2="16" y2="15"/></svg><span>Informes</span></a>
       <a data-view="detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.3"/><circle cx="3.5" cy="12" r="1.3"/><circle cx="3.5" cy="18" r="1.3"/></svg><span>Detalle</span></a>
@@ -1240,7 +1304,7 @@ function applyCloud(d){
   Store.set('config',JSON.stringify(CFG));Store.set('movimientos',JSON.stringify(MOVS));Store.set('nominas',JSON.stringify(NOMINAS));
 }
 let cloudTimer;
-function startCloudTimer(){clearInterval(cloudTimer);cloudTimer=setInterval(()=>{if(!document.hidden&&Cloud.cfg.enabled&&!Cloud.pushing&&!Cloud.dirty&&!Cloud.pushT)Cloud.pull();},20000);}
+function startCloudTimer(){clearInterval(cloudTimer);cloudTimer=setInterval(()=>{if(!document.hidden)GanCloud.pull();if(!document.hidden&&Cloud.cfg.enabled&&!Cloud.pushing&&!Cloud.dirty&&!Cloud.pushT)Cloud.pull();},20000);}
 function updateCloudBadge(){
   const el=document.getElementById('cloudBadge');if(!el)return;
   let cls='off',txt='Nube: desactivada';
@@ -1255,11 +1319,11 @@ function updateCloudBadge(){
 function gotoConfig(){ui.view='config';document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.view==='config'));render();}
 async function cloudUp(){
   if(!Cloud.cfg.enabled){toast('Primero activa la nube en Configuración');gotoConfig();return;}
-  toast('Subiendo a la nube…');const ok=await Cloud.push();toast(ok?'✓ Datos subidos a la nube':'No se pudo subir (revisa tu conexión)');
+  toast('Subiendo a la nube…');const ok=await Cloud.push();await GanCloud.push();toast(ok?'✓ Datos subidos a la nube':'No se pudo subir (revisa tu conexión)');
 }
 async function cloudDown(){
   if(!Cloud.cfg.enabled){toast('Primero activa la nube en Configuración');gotoConfig();return;}
-  toast('Descargando de la nube…');const ok=await Cloud.pull(true);toast(ok?'✓ Datos descargados de la nube':'No hay datos en la nube o falló la descarga');
+  toast('Descargando de la nube…');const ok=await Cloud.pull(true);await GanCloud.pull(true);toast(ok?'✓ Datos descargados de la nube':'No hay datos en la nube o falló la descarga');
 }
 
 /* ===== state ===== */
@@ -1370,6 +1434,7 @@ async function init(){
   }
   ui.fDesc=CFG.descAdmin; ui.iDesc=CFG.descAdmin;
   await Cloud.load();
+  await ganLoadLocal();
   bindNav(); render(); updateCloudBadge();
   shareInbox();
   if(ui._migMsg){setTimeout(()=>{toast(ui._migMsg);ui._migMsg='';},600);}
@@ -1379,13 +1444,14 @@ async function init(){
     Cloud.setStatus('sync');
     let ok=false;
     try{ok=await Cloud.pull(true,true);}catch(e){ok=false;}   // force-download
+    GanCloud.pull();
     if(!ok&&Cloud.status==='err'){toast('Sin conexión con la nube: se muestran los datos guardados en este dispositivo');}
     startCloudTimer();
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){Cloud.flush();}else if(Cloud.cfg.enabled){Cloud.pull();}});
-    window.addEventListener('focus',()=>{if(Cloud.cfg.enabled&&!Cloud.pushing)Cloud.pull();});
-    window.addEventListener('online',()=>{if(Cloud.cfg.enabled){Cloud.flush();setTimeout(()=>Cloud.pull(),1000);}});
-    window.addEventListener('pagehide',()=>Cloud.flush());
-    window.addEventListener('beforeunload',()=>Cloud.flush());
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){Cloud.flush();GanCloud.flush();}else if(Cloud.cfg.enabled){Cloud.pull();GanCloud.pull();}});
+    window.addEventListener('focus',()=>{if(Cloud.cfg.enabled&&!Cloud.pushing)Cloud.pull();GanCloud.pull();});
+    window.addEventListener('online',()=>{if(Cloud.cfg.enabled){Cloud.flush();GanCloud.flush();setTimeout(()=>{Cloud.pull();GanCloud.pull();},1000);}});
+    window.addEventListener('pagehide',()=>{Cloud.flush();GanCloud.flush();});
+    window.addEventListener('beforeunload',()=>{Cloud.flush();GanCloud.flush();});
   }
 }
 async function persistMovs(){if(roGuard())return;let fv={};try{fv=cliFavSync();}catch(e){console.error('saldo a favor',e);}await Store.set('movimientos',JSON.stringify(MOVS));if(fv.cfgCh)await Store.set('config',JSON.stringify(CFG));Cloud.schedulePush();}
@@ -1439,8 +1505,12 @@ const TITLES={dash:['Resumen general','Balance consolidado de todas las fincas']
  rent:['Rentabilidad por hectárea','Comparación justa entre fincas y cultivos · $/ha'],
  ficha:['Ficha por finca','Estado financiero individual con descuento administrativo'],
  fruta:['Cuentas de fruta','Liquidación de cosecha por finca'],
+ gan:['Inventario de ganado','Animales por lote, edad y género'],
+ ganrep:['Reproducción','Servicios, palpaciones, partos y próximos partos'],
+ gansan:['Sanidad','Vacunas, desparasitaciones y tratamientos'],
+ ganpes:['Pesajes y ventas','Pesos, ganancia diaria, ventas, compras y costos'],
  config:['Configuración','Listas, parámetros y respaldo de datos']};
-const SECCIONES=[['dash','Resumen'],['movs','Movimientos'],['clientes','Clientes'],['comercios','Comercios'],['nomina','Nómina'],['dron','Dron'],['quimicos','Preparación químicos'],['crono','Cronograma Fumigadas'],['cronoab','Cronograma Abonadas'],['pedidos','Pedidos'],['tareas','Cosas pendientes'],['canast','Préstamo canastillas'],['informe','Informes'],['detalle','Detalle'],['resumen','Resumen por finca'],['rent','Rentabilidad/ha'],['ficha','Ficha por finca'],['fruta','Cuentas de fruta']];
+const SECCIONES=[['dash','Resumen'],['movs','Movimientos'],['clientes','Clientes'],['comercios','Comercios'],['nomina','Nómina'],['dron','Dron'],['quimicos','Preparación químicos'],['crono','Cronograma Fumigadas'],['cronoab','Cronograma Abonadas'],['pedidos','Pedidos'],['tareas','Cosas pendientes'],['canast','Préstamo canastillas'],['informe','Informes'],['detalle','Detalle'],['resumen','Resumen por finca'],['rent','Rentabilidad/ha'],['ficha','Ficha por finca'],['fruta','Cuentas de fruta'],['gan','Ganado · Inventario'],['ganrep','Ganado · Reproducción'],['gansan','Ganado · Sanidad'],['ganpes','Ganado · Pesajes y ventas']];
 function perfiles(){return CFG.perfiles||[];}
 function perfilActivo(){return perfiles().find(p=>p.id===ui.perfilId)||null;}
 function anyAdmin(){return perfiles().some(p=>p.admin);}
@@ -1467,7 +1537,7 @@ function render(){
   document.getElementById('topctl').innerHTML='';
   const ro=!perfilCanEdit(ui.view);
   ui.roActive=ro;
-  ({dash:renderDash,movs:renderMovs,clientes:renderClientes,comercios:renderComercios,nomina:renderNomina,dron:renderDron,quimicos:renderQuimicos,crono:renderCronoFum,cronoab:renderCronoAb,pedidos:renderPedidos,tareas:renderTareas,canast:renderPrestamos,informe:renderInforme,detalle:renderDetalle,resumen:renderResumen,rent:renderRent,ficha:renderFicha,fruta:renderFruta,config:renderConfig}[ui.view])();
+  ({dash:renderDash,movs:renderMovs,clientes:renderClientes,comercios:renderComercios,nomina:renderNomina,dron:renderDron,quimicos:renderQuimicos,crono:renderCronoFum,cronoab:renderCronoAb,pedidos:renderPedidos,tareas:renderTareas,canast:renderPrestamos,informe:renderInforme,detalle:renderDetalle,resumen:renderResumen,rent:renderRent,ficha:renderFicha,fruta:renderFruta,gan:renderGan,ganrep:renderGanRep,gansan:renderGanSan,ganpes:renderGanPes,config:renderConfig}[ui.view])();
   if(ro)lockReadOnly();
   if(ui._animView!==ui.view){ui._animView=ui.view;const C=document.getElementById('content'),T=document.querySelector('.top');[C,T].forEach(el=>{if(!el)return;el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim');});clearTimeout(ui._animT);ui._animT=setTimeout(()=>{[C,T].forEach(el=>el&&el.classList.remove('anim'));},700);}
   const ct=document.getElementById('content');if(ct&&ui._scrollView!==ui.view){ui._scrollView=ui.view;window.scrollTo(0,0);}
@@ -8580,11 +8650,11 @@ function exportCSV(){
   dl('movimientos_fincas.csv','\uFEFF'+H.join(';')+'\n'+rows.join('\n'),'text/csv;charset=utf-8');
   toast('CSV exportado');
 }
-function backup(){dl('respaldo_fincas_'+todayISO()+'.json',JSON.stringify({v:2,config:CFG,movimientos:MOVS,nominas:NOMINAS,dron:DRON}),'application/json');toast('Respaldo descargado');}
+function backup(){dl('respaldo_fincas_'+todayISO()+'.json',JSON.stringify({v:2,config:CFG,movimientos:MOVS,nominas:NOMINAS,dron:DRON,ganado:GAN}),'application/json');toast('Respaldo descargado');}
 function restore(file){if(!file)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!d.movimientos)throw 0;
   CFG=d.config;MOVS=d.movimientos;NOMINAS=d.nominas||[];DRON=d.dron||[];seq=Math.max(0,...MOVS.map(m=>m.id||0))+1;nseq=Math.max(0,...NOMINAS.map(n=>n.id||0))+1;dseq=Math.max(0,...DRON.map(x=>x.id||0))+1;
   if(!CFG.empleados)CFG.empleados=SEED_NOM.empleados.slice();if(!CFG.jornadas)CFG.jornadas=SEED_NOM.jornadas.filter(j=>j.l!=='No Asistio');if(!CFG.empPago)CFG.empPago={};if(!CFG.dronSocios)CFG.dronSocios=[];if(!CFG.dronPilotos)CFG.dronPilotos=[];if(!CFG.cultivos)CFG.cultivos=['Naranja','Aguacate','Mandarina','Chocolate','Ganado'];if(!CFG.fincaHa)CFG.fincaHa={};if(!CFG.frutaCalidades)CFG.frutaCalidades=[{n:'Extra',p:0},{n:'Mediana',p:0},{n:'Semi mancha',p:0},{n:'Mancha',p:0},{n:'Pareja limpia',p:0},{n:'Pareja mancha',p:0},{n:'Pipos',p:0},{n:'Parejo',p:0},{n:'Grueso',p:0}];if(!CFG.quimicos)CFG.quimicos=[];if(!CFG.fincaHaTot)CFG.fincaHaTot={ESTRELLA:10,FRUTEXCOL:18,MIRANDA:9,FUTURO:3,FORTUNA:7.5,CUBILLOS:7,PLACER:14,POTRILLOS:6};if(!CFG.bodega)CFG.bodega={};if(!CFG.perfiles)CFG.perfiles=[];if(!CFG.dronAyuPagos)CFG.dronAyuPagos={};if(!CFG.fincaFact)CFG.fincaFact={POTRILLOS:{razon:'Betti Martinez Quiroga',nit:'52028602'}};
-  await persistCfg();await persistMovs();await persistNom();await persistDron();toast('Respaldo restaurado');render();
+  await persistCfg();await persistMovs();await persistNom();await persistDron();if(d.ganado){GAN=d.ganado;ganNorm();await ganSave();}toast('Respaldo restaurado');render();
   }catch(e){toast('Archivo no válido');}};r.readAsText(file);}
 function wipe(){confirmModal('Borrar todo','Se eliminarán TODOS los movimientos. La configuración (fincas, categorías) se conserva. ¿Continuar?',async()=>{MOVS=[];seq=1;await persistMovs();closeModal();render();toast('Datos eliminados');});}
 
@@ -8619,6 +8689,988 @@ async function addFincaHa(f,fi){const cs=document.getElementById('fha_c_'+fi),vs
 function closeModal(){if(typeof vzStop==='function'&&ui&&(ui._vzRec||ui._vzRetryT||ui._vzNetWait||ui._vzOn))vzStop();if(ui)ui._vzOnUpdate=null;document.getElementById('overlay').classList.remove('show');}
 let toastT;function toast(msg){const t=document.getElementById('toast');const warn=/^(Indica|Elige|Escribe|Agrega|Marca|Completa|No |Sin |El valor|El abono|El total|Tu perfil|PIN|Este |Esta |Primero|Debes|Selecciona)/i.test(String(msg||''));t.classList.toggle('warn',warn);t.innerHTML=(warn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex:0 0 auto"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>':ic('check'))+'<span>'+msg+'</span>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),warn?3600:2600);}
 function emptyRow(msg){return `<div class="empty" style="padding:30px 10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>${msg}</span></div>`;}
+
+/* =====================================================================
+   GANADERÍA — inventario, lotes, reproducción, sanidad, pesajes, ventas
+   Se guarda aparte ('ganado' en el dispositivo y una fila propia en la nube)
+   para que nunca se mezcle con los datos contables.
+   ===================================================================== */
+let GAN={v:1,ts:0,animales:[],eventos:[],lotes:[],cfg:{fincas:[]},seq:1};
+const GAN_RANGOS=[{n:'0 a 3 meses',a:0,b:3},{n:'3 a 9 meses',a:3,b:9},{n:'9 a 12 meses',a:9,b:12},{n:'1 a 2 años',a:12,b:24},{n:'2 a 3 años',a:24,b:36},{n:'Mayores de 3 años',a:36,b:1e9}];
+const GAN_GEST=283;            /* días de gestación bovina */
+const GAN_VIENTRE_MESES=15;    /* edad desde la que una hembra cuenta como vientre */
+const GAN_SAN_TIPOS=['Vacuna','Desparasitación','Vitaminas','Baño / ectoparásitos','Tratamiento','Otro'];
+const GAN_EV_LBL={tras:'Traslado',serv:'Servicio',palp:'Palpación',parto:'Parto',abor:'Aborto',san:'Sanidad',peso:'Pesaje',sal:'Salida',ent:'Entrada'};
+
+function ganNorm(){
+  if(!GAN||typeof GAN!=='object')GAN={};
+  if(!Array.isArray(GAN.animales))GAN.animales=[];
+  if(!Array.isArray(GAN.eventos))GAN.eventos=[];
+  if(!Array.isArray(GAN.lotes))GAN.lotes=[];
+  if(!GAN.cfg)GAN.cfg={};
+  if(!Array.isArray(GAN.cfg.fincas))GAN.cfg.fincas=[];
+  if(!GAN.cfg.fincas.length&&typeof CFG!=='undefined'&&CFG&&CFG.fincas)GAN.cfg.fincas=CFG.fincas.filter(f=>/ganad/i.test(f));
+  let mx=0;GAN.animales.forEach(a=>{if(a.id>mx)mx=a.id;});GAN.eventos.forEach(e=>{if(e.id>mx)mx=e.id;});
+  if(!GAN.seq||GAN.seq<=mx)GAN.seq=mx+1;
+  GAN.animales.forEach(a=>{if(!a.estado)a.estado='A';if(a.lote&&!GAN.lotes.includes(a.lote))GAN.lotes.push(a.lote);});
+  ganIdx=null;
+}
+let ganIdx=null;
+function ganById(id){if(!ganIdx){ganIdx=new Map();GAN.animales.forEach(a=>ganIdx.set(a.id,a));}return ganIdx.get(id)||null;}
+function ganNewId(){return GAN.seq++;}
+async function ganLoadLocal(){const s=await Store.get('ganado');if(s){try{GAN=JSON.parse(s);}catch(e){}}ganNorm();}
+async function ganSave(){
+  if(roGuard())return false;
+  ganIdx=null;GAN.ts=Date.now();
+  await Store.set('ganado',JSON.stringify(GAN));
+  GanCloud.schedule();return true;
+}
+
+/* ===== Nube: fila propia "<espacio>::ganado" en la misma tabla ===== */
+const GanCloud={
+  pushT:null,pushing:false,pulling:false,
+  rowId(){return (Cloud.cfg.id||'')+'::ganado';},
+  on(){return !!(Cloud.cfg&&Cloud.cfg.enabled&&Cloud.cfg.url&&Cloud.cfg.key&&Cloud.cfg.id);},
+  schedule(){if(!this.on())return;clearTimeout(this.pushT);this.pushT=setTimeout(()=>this.push(),800);},
+  flush(){if(this.pushT){clearTimeout(this.pushT);this.pushT=null;this.push();}},
+  async pull(force){
+    if(!this.on()||this.pushing||this.pulling)return false;
+    this.pulling=true;
+    try{
+      const r=await fetch(Cloud.rowUrl()+'?id=eq.'+encodeURIComponent(this.rowId())+'&select=data',{headers:Cloud.headers()});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const rows=await r.json();const d=rows.length?rows[0].data:null;
+      this.pulling=false;
+      if(d&&(force||(d.ts||0)>(GAN.ts||0))){GAN=d;ganNorm();await Store.set('ganado',JSON.stringify(GAN));if(/^gan/.test(ui.view)&&!document.getElementById('overlay').classList.contains('show'))render();return true;}
+      if((GAN.ts||0)>((d&&d.ts)||0))this.push();   /* lo de este dispositivo es más reciente (p. ej. se trabajó sin señal) */
+      return false;
+    }catch(e){this.pulling=false;return false;}
+  },
+  async push(){
+    if(!this.on())return false;
+    if(this.pushing){this.schedule();return false;}
+    this.pushing=true;
+    try{
+      const r=await fetch(Cloud.rowUrl(),{method:'POST',headers:{...Cloud.headers(),'Prefer':'resolution=merge-duplicates,return=minimal'},
+        body:JSON.stringify([{id:this.rowId(),data:GAN,updated_at:new Date(GAN.ts||Date.now()).toISOString()}])});
+      this.pushing=false;if(!r.ok)throw new Error('HTTP '+r.status);return true;
+    }catch(e){this.pushing=false;return false;}
+  }
+};
+
+/* ===== Fechas y edades ===== */
+function ganHoy(){return todayISO();}
+function ganMeses(nac,ref){
+  if(!nac)return null;const a=new Date(nac+'T00:00:00'),r=new Date((ref||ganHoy())+'T00:00:00');
+  let m=(r.getFullYear()-a.getFullYear())*12+(r.getMonth()-a.getMonth());if(r.getDate()<a.getDate())m--;return m;
+}
+function ganDiasEntre(a,b){if(!a||!b)return null;return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);}
+function ganAddDias(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+Math.round(n));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function ganEdadTxt(nac){
+  if(!nac)return '—';const d=ganDiasEntre(nac,ganHoy());if(d<0)return '—';
+  const m=ganMeses(nac);if(m<1)return d+(d===1?' día':' días');if(m<12)return m+(m===1?' mes':' meses');
+  const y=Math.floor(m/12),r=m%12;return y+(y===1?' año':' años')+(r?' '+r+' m':'');
+}
+function ganRangoIdx(nac){const m=ganMeses(nac);if(m==null||m<0)return -1;return GAN_RANGOS.findIndex(r=>m>=r.a&&m<r.b);}
+function ganSexoTxt(s){return s==='H'?'Hembra':s==='M'?'Macho':'—';}
+function ganNum(v){return (Math.round((+v||0)*10)/10).toLocaleString('es-CO');}
+function ganCmpCod(a,b){const x=String(a.cod||''),y=String(b.cod||'');const nx=+x,ny=+y;if(!isNaN(nx)&&!isNaN(ny)&&x!==''&&y!=='')return nx-ny||x.localeCompare(y);return x.localeCompare(y,'es',{numeric:true});}
+
+/* ===== Consultas ===== */
+function ganActivos(){return GAN.animales.filter(a=>a.estado==='A');}
+function ganEvAnimal(id){return GAN.eventos.filter(e=>e.a===id||(Array.isArray(e.as)&&e.as.includes(id)));}
+function ganLotes(){const s=new Set(GAN.lotes);GAN.animales.forEach(a=>{if(a.lote)s.add(a.lote);});return [...s].sort((a,b)=>a.localeCompare(b,'es'));}
+function ganFindCod(t){
+  t=String(t||'').trim();if(!t)return null;const tl=t.toLowerCase();
+  let a=GAN.animales.find(x=>String(x.cod).toLowerCase()===tl&&x.estado==='A')||GAN.animales.find(x=>String(x.cod).toLowerCase()===tl);
+  if(a)return a;a=GAN.animales.find(x=>x.chip&&String(x.chip)===t);if(a)return a;
+  if(/^\d{5,}$/.test(t)){const m=GAN.animales.filter(x=>x.chip&&String(x.chip).endsWith(t));if(m.length===1)return m[0];}
+  return null;
+}
+function ganUltPeso(id){let best=null;GAN.eventos.forEach(e=>{if(e.t==='peso'&&e.a===id&&(!best||e.f>best.f||(e.f===best.f&&e.id>best.id)))best=e;});return best;}
+function ganPesos(id){return GAN.eventos.filter(e=>e.t==='peso'&&e.a===id).sort((a,b)=>a.f.localeCompare(b.f)||a.id-b.id);}
+function ganGDP(id){const p=ganPesos(id);if(p.length<2)return null;const a=p[p.length-2],b=p[p.length-1];const d=ganDiasEntre(a.f,b.f);if(!d)return null;return (b.kg-a.kg)/d*1000;}
+function ganRetiro(id){/* fecha hasta la que el animal está en retiro por un medicamento */
+  let hasta=null;GAN.eventos.forEach(e=>{if(e.t==='san'&&+e.retiro>0&&(e.as||[]).includes(id)){const h=ganAddDias(e.f,+e.retiro);if(h>=ganHoy()&&(!hasta||h>hasta))hasta=h;}});return hasta;
+}
+
+/* ===== Estado reproductivo de una hembra ===== */
+function ganRepro(a){
+  const ev=GAN.eventos.filter(e=>e.a===a.id&&['serv','palp','parto','abor'].includes(e.t)).sort((x,y)=>x.f.localeCompare(y.f)||x.id-y.id);
+  const partos=ev.filter(e=>e.t==='parto');const lastP=[...ev].reverse().find(e=>e.t==='parto'||e.t==='abor');
+  const after=ev.filter(e=>!lastP||e.f>lastP.f||(e.f===lastP.f&&e.id>lastP.id));
+  const lastServ=[...after].reverse().find(e=>e.t==='serv');const lastPalp=[...after].reverse().find(e=>e.t==='palp');
+  const m=ganMeses(a.nac);
+  let st='',fpp=null,lbl='';
+  if(lastPalp&&lastPalp.res==='P'){st='P';lbl='Preñada';
+    if(+lastPalp.meses>0)fpp=ganAddDias(lastPalp.f,GAN_GEST-(+lastPalp.meses)*30.4);
+    else{const sv=[...after].reverse().find(e=>e.t==='serv'&&e.f<=lastPalp.f);if(sv)fpp=ganAddDias(sv.f,GAN_GEST);}}
+  else if(lastPalp&&lastPalp.res==='V'&&!(lastServ&&lastServ.f>lastPalp.f)){st='V';lbl='Vacía';}
+  else if(lastServ){st='S';lbl='Servida';fpp=ganAddDias(lastServ.f,GAN_GEST);}
+  else if(lastP){st='V';lbl=lastP.t==='abor'?'Vacía (abortó)':'Parida, vacía';}
+  else if(m!=null&&m>=GAN_VIENTRE_MESES&&m<30){st='N';lbl='Novilla';}
+  else{st='';lbl='';}
+  let iep=null;if(partos.length>=2){let s=0;for(let i=1;i<partos.length;i++)s+=ganDiasEntre(partos[i-1].f,partos[i].f);iep=s/(partos.length-1);}
+  const abiertos=(st==='V'&&lastP)?ganDiasEntre(lastP.f,ganHoy()):null;
+  return {st,lbl,fpp,partos:partos.length,ultParto:partos.length?partos[partos.length-1].f:null,lastP,lastServ,lastPalp,iep,abiertos};
+}
+function ganEsVientre(a){if(a.sexo!=='H'||a.estado!=='A')return false;const m=ganMeses(a.nac);if(m!=null&&m>=GAN_VIENTRE_MESES)return true;return GAN.eventos.some(e=>e.a===a.id&&['parto','serv','palp','abor'].includes(e.t));}
+
+/* ===== Lector de Excel (.xlsx) sin internet + CSV ===== */
+async function ganInflate(bytes){
+  if(typeof DecompressionStream==='undefined')throw new Error('nozip');
+  const ds=new DecompressionStream('deflate-raw');const st=new Blob([bytes]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function ganUnzip(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+  if(eocd<0)throw new Error('nozip');
+  const n=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);const files={};const td=new TextDecoder();
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl));
+    const lnl=dv.getUint16(lo+26,true),lel=dv.getUint16(lo+28,true);const start=lo+30+lnl+lel;
+    files[name]={meth,data:u8.subarray(start,start+csz)};p+=46+nl+el+cl;
+  }
+  return {async text(name){const f=files[name];if(!f)return null;const raw=f.meth===0?f.data:await ganInflate(f.data);return td.decode(raw);},names:Object.keys(files)};
+}
+function ganColIdx(ref){const m=String(ref||'').match(/^[A-Z]+/);if(!m)return 0;let n=0;for(const c of m[0])n=n*26+(c.charCodeAt(0)-64);return n-1;}
+async function ganReadXlsx(buf){
+  const z=await ganUnzip(buf);const P=s=>new DOMParser().parseFromString(s,'application/xml');const T=(el,tag)=>[...el.getElementsByTagNameNS('*',tag)];
+  const ssx=await z.text('xl/sharedStrings.xml');const ss=ssx?T(P(ssx),'si').map(si=>T(si,'t').map(t=>t.textContent).join('')):[];
+  let sheetPath='xl/worksheets/sheet1.xml';
+  try{const wb=P(await z.text('xl/workbook.xml'));const first=T(wb,'sheet')[0];const rid=first&&(first.getAttribute('r:id')||first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
+    const rels=P(await z.text('xl/_rels/workbook.xml.rels'));const rel=T(rels,'Relationship').find(r=>r.getAttribute('Id')===rid);
+    if(rel){let t=rel.getAttribute('Target').replace(/^\//,'');sheetPath=t.startsWith('xl/')?t:'xl/'+t;}}catch(e){}
+  let sx=await z.text(sheetPath);if(!sx){const nm=z.names.find(n=>/^xl\/worksheets\/.*\.xml$/.test(n));sx=nm?await z.text(nm):null;}
+  if(!sx)throw new Error('nosheet');
+  const rows=[];T(P(sx),'row').forEach(r=>{const row=[];T(r,'c').forEach(c=>{const i=ganColIdx(c.getAttribute('r'));const t=c.getAttribute('t');let v;
+      if(t==='s'){const x=T(c,'v')[0];v=x?ss[+x.textContent]:'';}
+      else if(t==='inlineStr'){v=T(c,'t').map(x=>x.textContent).join('');}
+      else{const x=T(c,'v')[0];v=x?x.textContent:'';if(t!=='str'&&t!=='b'&&v!==''&&!isNaN(+v))v={n:+v,raw:v};}
+      row[i]=v;});rows.push(row);});
+  return rows;
+}
+function ganReadCsv(txt){
+  const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());const d=(lines[0]||'').split(';').length>(lines[0]||'').split(',').length?';':',';
+  return lines.map(l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}else if(ch==='"')q=true;else if(ch===d){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;});
+}
+function ganKey(s){return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function ganCellStr(v){if(v==null)return '';if(typeof v==='object'){const r=v.raw;if(/^-?\d+(\.0+)?$/.test(r))return r.replace(/\.0+$/,'');if(/e/i.test(r)&&Number.isInteger(v.n))return BigInt(v.n).toString();return r;}return String(v).trim();}
+function ganCellFecha(v){
+  if(v==null||v==='')return '';
+  if(typeof v==='object'){const n=v.n;if(n>20000&&n<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);return d.toISOString().slice(0,10);}return '';}
+  const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return '';
+}
+function ganParseRows(rows){
+  let h=-1,col={};
+  for(let i=0;i<Math.min(rows.length,40);i++){const r=rows[i]||[];const ks=r.map(c=>ganKey(ganCellStr(c)));const ci=ks.findIndex(k=>k==='codigo'||k==='cod'||k==='numero'||k==='id animal');
+    if(ci>=0){h=i;ks.forEach((k,j)=>{if(k==='codigo'||k==='cod'||k==='numero'||k==='id animal'){if(col.cod==null)col.cod=j;}else if(/chip|rfid|arete elec/.test(k))col.chip=j;else if(/nacimiento|f nac/.test(k))col.nac=j;else if(k==='lote'||/^lote /.test(k)||k==='potrero')col.lote=j;else if(/genero|sexo/.test(k))col.sexo=j;else if(/raza/.test(k))col.raza=j;else if(/madre/.test(k))col.madre=j;else if(/nombre/.test(k))col.nombre=j;});break;}}
+  if(h<0)return null;
+  const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i]||[];const cod=ganCellStr(r[col.cod]);if(!cod)continue;
+    const sx=ganKey(ganCellStr(r[col.sexo]));
+    out.push({cod,chip:col.chip!=null?ganCellStr(r[col.chip]):'',nac:col.nac!=null?ganCellFecha(r[col.nac]):'',lote:col.lote!=null?ganCellStr(r[col.lote]):'',
+      sexo:/^(h|f)/.test(sx)?'H':(/^m/.test(sx)?'M':''),raza:col.raza!=null?ganCellStr(r[col.raza]):'',madre:col.madre!=null?ganCellStr(r[col.madre]):'',nombre:col.nombre!=null?ganCellStr(r[col.nombre]):''});}
+  return {rows:out,cols:col};
+}
+
+/* ===================== INVENTARIO ===================== */
+function ganUi(){
+  if(ui._ganInit)return;ui._ganInit=true;
+  Object.assign(ui,{ganTab:'lista',ganQ:'',ganLote:'',ganSexo:'',ganRango:'',ganEstado:'A',ganShow:60,ganSel:new Set(),
+    ganEdLote:'',ganEdRef:'',ganSimOn:false,ganSimModo:'jov',ganSimTipo:'quitar',ganSimN:'',ganSimSF:'conservar',
+    ganRepLote:'',ganSanLote:'',ganPesTab:'pesos',ganPesLote:'',ganCosYear:String(new Date().getFullYear())});
+}
+const GAN_IC={
+  cow:'<path d="M4 8c0-2 1.5-3 3-3h10c1.5 0 3 1 3 3"/><path d="M5 8l-2-3M19 8l2-3"/><rect x="5" y="8" width="14" height="8" rx="4"/><path d="M9 16v3M15 16v3"/><circle cx="9.5" cy="11.5" r=".6"/><circle cx="14.5" cy="11.5" r=".6"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  move:'<polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  syringe:'<path d="M18 2l4 4"/><path d="M17 7l3-3"/><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/><path d="M9 11l4 4"/><path d="M5 19l-3 3"/><path d="M14 4l6 6"/>',
+  scale:'<path d="M3 7h18"/><path d="M12 3v4"/><path d="M5 7l-3 7a4 4 0 0 0 6 0z"/><path d="M19 7l-3 7a4 4 0 0 0 6 0z"/><path d="M8 21h8"/><path d="M12 7v14"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'
+};
+function gic(n){return GAN_IC[n]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+GAN_IC[n]+'</svg>':ic(n);}
+function ganLoteOpts(sel,todos){return (todos?`<option value="">${todos}</option>`:'')+ganLotes().map(l=>`<option ${sel===l?'selected':''}>${esc(l)}</option>`).join('');}
+function ganEmpty(){
+  return `<div class="card"><div class="empty">${gic('cow')}<b>Aún no hay animales registrados</b>Sube el Excel que exportas de Control Ganadero (uno por lote o todo junto) y la app crea el inventario con código, chip, nacimiento, lote y género. También puedes agregarlos uno por uno.
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn primary" onclick="ganImportPick()">${gic('upload')}Importar Excel</button><button class="btn" onclick="ganNuevo()">${ic('plus')}Agregar animal</button></div></div></div>`;
+}
+function ganKpis(){
+  const act=ganActivos();const H=act.filter(a=>a.sexo==='H').length,M=act.filter(a=>a.sexo==='M').length;
+  const crias=act.filter(a=>{const m=ganMeses(a.nac);return m!=null&&m<12;}).length;
+  const pre=act.filter(a=>a.sexo==='H'&&ganRepro(a).st==='P').length;
+  return `<div class="grid kpis gan-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    <div class="card kpi lead"><div class="lab">Animales activos</div><div class="val tnum">${act.length.toLocaleString('es-CO')}</div><div class="meta">${ganLotes().length} lote(s)</div></div>
+    <div class="card kpi"><div class="lab">Hembras</div><div class="val tnum">${H}</div></div>
+    <div class="card kpi"><div class="lab">Machos</div><div class="val tnum">${M}</div></div>
+    <div class="card kpi"><div class="lab">Crías &lt; 12 meses</div><div class="val tnum">${crias}</div></div>
+    <div class="card kpi"><div class="lab">Preñadas</div><div class="val tnum">${pre}</div></div>
+  </div>`;
+}
+function renderGan(){
+  ganUi();
+  document.getElementById('topctl').innerHTML=`<button class="btn" onclick="ganImportPick()">${gic('upload')}Importar Excel</button><button class="btn primary" onclick="ganNuevo()">${ic('plus')}Nuevo animal</button>`;
+  const C=document.getElementById('content');
+  if(!GAN.animales.length){C.innerHTML=ganEmpty();return;}
+  const tabs=[['lista','Animales'],['edad','Por edad'],['lotes','Lotes']];
+  C.innerHTML=ganKpis()+`<div class="seg" style="margin-bottom:16px">${tabs.map(([k,l])=>`<button class="seg-btn ${ui.ganTab===k?'on':''}" onclick="ui.ganTab='${k}';renderGan()">${l}</button>`).join('')}</div><div id="ganTabBody"></div>`;
+  ({lista:ganRenderLista,edad:ganRenderEdad,lotes:ganRenderLotes}[ui.ganTab]||ganRenderLista)();
+}
+
+/* ----- Lista de animales ----- */
+function ganFiltrados(){
+  const q=ganKey(ui.ganQ);
+  return GAN.animales.filter(a=>{
+    if(ui.ganEstado&&a.estado!==ui.ganEstado)return false;
+    if(ui.ganLote&&a.lote!==ui.ganLote)return false;
+    if(ui.ganSexo&&a.sexo!==ui.ganSexo)return false;
+    if(ui.ganRango!==''){const i=ganRangoIdx(a.nac);if(String(i)!==ui.ganRango)return false;}
+    if(q){const s=ganKey(a.cod+' '+(a.chip||'')+' '+(a.raza||'')+' '+(a.notas||''));if(!s.includes(q))return false;}
+    return true;
+  }).sort(ganCmpCod);
+}
+function ganEstadoChip(a){
+  if(a.estado==='V')return '<span class="chip pay">Vendido</span>';
+  if(a.estado==='M')return '<span class="chip e">Muerto</span>';
+  if(a.sexo!=='H')return '';
+  const r=ganRepro(a);if(!r.st)return '';
+  const cls=r.st==='P'?'i':r.st==='V'?'pend':'pay';
+  return `<span class="chip ${cls}" title="${r.fpp?'Parto probable '+fmtFecha(r.fpp):''}">${esc(r.lbl)}</span>`;
+}
+function ganRenderLista(){
+  const list=ganFiltrados();const shown=list.slice(0,ui.ganShow);
+  const B=document.getElementById('ganTabBody');
+  const sel=[...ui.ganSel].filter(id=>ganById(id));ui.ganSel=new Set(sel);
+  B.innerHTML=`
+  <div class="filters">
+    <div class="search">${ic('search')}<input class="input" id="ganQ" placeholder="Buscar código, chip, raza…" value="${esc(ui.ganQ)}" oninput="ui.ganQ=this.value;ui.ganShow=60;ganRefreshLista()"></div>
+    <div class="field"><label>Lote</label><select class="input" onchange="ui.ganLote=this.value;ui.ganShow=60;ganRenderLista()">${ganLoteOpts(ui.ganLote,'Todos')}</select></div>
+    <div class="field"><label>Género</label><select class="input" onchange="ui.ganSexo=this.value;ganRenderLista()"><option value="">Todos</option><option value="H" ${ui.ganSexo==='H'?'selected':''}>Hembras</option><option value="M" ${ui.ganSexo==='M'?'selected':''}>Machos</option></select></div>
+    <div class="field"><label>Edad</label><select class="input" onchange="ui.ganRango=this.value;ganRenderLista()"><option value="">Todas</option>${GAN_RANGOS.map((r,i)=>`<option value="${i}" ${ui.ganRango===String(i)?'selected':''}>${r.n}</option>`).join('')}<option value="-1" ${ui.ganRango==='-1'?'selected':''}>Sin fecha de nacimiento</option></select></div>
+    <div class="field"><label>Estado</label><select class="input" onchange="ui.ganEstado=this.value;ganRenderLista()"><option value="A" ${ui.ganEstado==='A'?'selected':''}>En la finca</option><option value="V" ${ui.ganEstado==='V'?'selected':''}>Vendidos</option><option value="M" ${ui.ganEstado==='M'?'selected':''}>Muertos</option><option value="" ${ui.ganEstado===''?'selected':''}>Todos</option></select></div>
+  </div>
+  <div id="ganBulk"></div>
+  <div class="card"><div class="tablewrap" style="border:none"><table class="gan-tb">
+    <thead><tr><th style="width:34px"><input type="checkbox" class="gan-ck" onclick="ganSelAll(this.checked)" ${shown.length&&shown.every(a=>ui.ganSel.has(a.id))?'checked':''}></th><th>Código</th><th class="gan-sm-hide">Chip</th><th>Edad</th><th class="gan-sm-hide">Nacimiento</th><th>Género</th><th>Lote</th><th>Estado</th><th class="r gan-sm-hide">Último peso</th></tr></thead>
+    <tbody id="ganTbody">${ganFilas(shown)}</tbody></table></div>
+    <div id="ganMore">${ganMoreBtn(list.length)}</div></div>`;
+  ganBulkBar();
+}
+function ganFilas(rows){
+  if(!rows.length)return '<tr><td colspan="9" style="padding:18px;color:var(--muted)">Ningún animal coincide con el filtro.</td></tr>';
+  return rows.map(a=>{const p=ganUltPeso(a.id);const ret=a.estado==='A'&&ganRetiro(a.id);return `<tr class="gan-row" onclick="if(!event.target.closest('.gan-ck'))ganFicha(${a.id})">
+    <td><input type="checkbox" class="gan-ck" ${ui.ganSel.has(a.id)?'checked':''} onclick="ganSelToggle(${a.id},this.checked)"></td>
+    <td><b>${esc(a.cod)}</b>${ret?` <span class="chip pend" title="En retiro hasta ${fmtFecha(ret)}">Retiro</span>`:''}</td>
+    <td class="gan-sm-hide tnum" style="color:var(--muted)">${a.chip?esc(a.chip):'—'}</td>
+    <td class="tnum">${ganEdadTxt(a.nac)}</td><td class="gan-sm-hide tnum">${fmtFecha(a.nac)}</td>
+    <td>${ganSexoTxt(a.sexo)}</td><td>${esc(a.lote||'—')}</td><td>${ganEstadoChip(a)}</td>
+    <td class="r tnum gan-sm-hide">${p?ganNum(p.kg)+' kg':'—'}</td></tr>`;}).join('');
+}
+function ganMoreBtn(total){return total>ui.ganShow?`<div style="padding:12px;text-align:center"><button class="btn sm" onclick="ui.ganShow+=100;ganRenderLista()">Mostrar más (${total-ui.ganShow} restantes)</button></div>`:`<div style="padding:10px 14px;color:var(--muted);font-size:12px">${total} animal(es)</div>`;}
+function ganRefreshLista(){const list=ganFiltrados();const tb=document.getElementById('ganTbody');if(!tb)return;tb.innerHTML=ganFilas(list.slice(0,ui.ganShow));document.getElementById('ganMore').innerHTML=ganMoreBtn(list.length);}
+function ganSelToggle(id,on){if(on)ui.ganSel.add(id);else ui.ganSel.delete(id);ganBulkBar();}
+function ganSelAll(on){ganFiltrados().slice(0,ui.ganShow).forEach(a=>{if(on)ui.ganSel.add(a.id);else ui.ganSel.delete(a.id);});ganRenderLista();}
+function ganBulkBar(){
+  const el=document.getElementById('ganBulk');if(!el)return;const n=ui.ganSel.size;
+  el.innerHTML=n?`<div class="card gan-bulk"><b>${n} seleccionado(s)</b><span class="spacer"></span>
+    <button class="btn sm" onclick="ganTraslado([...ui.ganSel])">${gic('move')}Trasladar</button>
+    <button class="btn sm" onclick="ganSanModal({ids:[...ui.ganSel]})">${gic('syringe')}Aplicación</button>
+    <button class="btn sm" onclick="ganSalidaModal('V',[...ui.ganSel])">${gic('out')}Venta</button>
+    <button class="btn sm ghost" onclick="ui.ganSel.clear();ganRenderLista()">Quitar selección</button></div>`:'';
+}
+
+/* ----- Tabla por rango de edad + ajuste del grupo ----- */
+function ganTablaEdad(list,ref){
+  const rows=GAN_RANGOS.map(r=>({n:r.n,h:0,m:0}));const sf={n:'Sin fecha de nacimiento',h:0,m:0};
+  list.forEach(a=>{const mm=ganMeses(a.nac,ref);const i=mm==null||mm<0?-1:GAN_RANGOS.findIndex(r=>mm>=r.a&&mm<r.b);const t=i<0?sf:rows[i];if(a.sexo==='H')t.h++;else if(a.sexo==='M')t.m++;});
+  if(sf.h||sf.m)rows.push(sf);const H=rows.reduce((s,r)=>s+r.h,0),M=rows.reduce((s,r)=>s+r.m,0);
+  return {rows,H,M,T:list.length,X:list.length-H-M};
+}
+function ganTablaHTML(t){
+  return `<div class="tablewrap" style="border:none"><table class="gan-edad"><thead><tr><th>Rango de edad</th><th class="r">Hembras</th><th class="r">Machos</th><th class="r">Total</th></tr></thead><tbody>
+   ${t.rows.map(r=>`<tr><td>${r.n}</td><td class="r tnum">${r.h}</td><td class="r tnum">${r.m}</td><td class="r tnum">${r.h+r.m}</td></tr>`).join('')}
+   <tr class="gan-tot"><td><b>Total</b></td><td class="r tnum"><b>${t.H}</b></td><td class="r tnum"><b>${t.M}</b></td><td class="r tnum"><b>${t.T}</b></td></tr></tbody></table></div>
+   ${t.X?`<div class="note" style="margin:10px 14px">${t.X} animal(es) sin género registrado: suman en el total pero no en hembras ni machos.</div>`:''}`;
+}
+function ganSimular(list,ref){
+  const N0=list.length;let n=Math.round(+ui.ganSimN||0);if(ui.ganSimTipo==='dejar')n=N0-n;
+  if(!ui.ganSimN||n<=0||n>N0)return null;
+  const sinF=list.filter(a=>!a.nac),conF=list.filter(a=>a.nac);
+  const ord=conF.slice().sort((a,b)=>ui.ganSimModo==='jov'?(b.nac.localeCompare(a.nac)||ganCmpCod(a,b)):(a.nac.localeCompare(b.nac)||ganCmpCod(a,b)));
+  let quitar=[];if(ui.ganSimSF==='quitar')quitar=sinF.slice(0,n);
+  quitar=quitar.concat(ord.slice(0,n-quitar.length));
+  const last=quitar.filter(a=>a.nac).slice(-1)[0];const nextA=ord[quitar.filter(a=>a.nac).length];
+  const empate=last&&nextA&&last.nac===nextA.nac?last.nac:null;
+  const qs=new Set(quitar.map(a=>a.id));const quedan=list.filter(a=>!qs.has(a.id));
+  return {quitar,quedan,empate,t:ganTablaEdad(quedan,ref),n};
+}
+function ganEdadList(){return ganActivos().filter(a=>!ui.ganEdLote||a.lote===ui.ganEdLote);}
+function ganRenderEdad(){
+  const ref=ui.ganEdRef||ganHoy();const list=ganEdadList();const t=ganTablaEdad(list,ref);
+  const sim=ui.ganSimOn?ganSimular(list,ref):null;
+  const B=document.getElementById('ganTabBody');
+  B.innerHTML=`
+  <div class="filters">
+    <div class="field"><label>Lote</label><select class="input" onchange="ui.ganEdLote=this.value;ganRenderEdad()">${ganLoteOpts(ui.ganEdLote,'Todos los lotes')}</select></div>
+    <div class="field"><label>Edades calculadas al</label><input class="input tnum" type="date" value="${ref}" onchange="ui.ganEdRef=this.value;ganRenderEdad()"></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start">
+   <div class="card">
+     <div class="gan-ch"><div><b>${esc(ui.ganEdLote||'Todos los lotes')}</b><span>${t.T} animales · edades al ${fmtFecha(ref)}</span></div>
+       <div class="gan-ch-act"><button class="iconbtn" title="Copiar para WhatsApp" onclick="ganCopiarTabla(false)">${gic('copy')}</button><button class="iconbtn" title="PDF" onclick="ganPdfEdad(false)">${ic('print')}</button></div></div>
+     ${ganTablaHTML(t)}
+   </div>
+   <div class="card panel">
+     <div class="ph"><div><h2>Ajustar el grupo</h2><p>Quita los animales más jóvenes o más viejos y mira cómo queda la tabla</p></div>
+       <label class="gan-sw"><input type="checkbox" ${ui.ganSimOn?'checked':''} onchange="ui.ganSimOn=this.checked;ganRenderEdad()"><span>Activar</span></label></div>
+     ${ui.ganSimOn?`
+     <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+       <div class="field"><label>Quitar los</label><select class="input" onchange="ui.ganSimModo=this.value;ganRenderEdad()"><option value="jov" ${ui.ganSimModo==='jov'?'selected':''}>Más jóvenes</option><option value="vie" ${ui.ganSimModo==='vie'?'selected':''}>Más viejos</option></select></div>
+       <div class="field"><label>Indicar</label><select class="input" onchange="ui.ganSimTipo=this.value;ganRenderEdad()"><option value="quitar" ${ui.ganSimTipo==='quitar'?'selected':''}>Cuántos quitar</option><option value="dejar" ${ui.ganSimTipo==='dejar'?'selected':''}>Cuántos dejar</option></select></div>
+       <div class="field"><label>${ui.ganSimTipo==='dejar'?'Dejar en total':'Cantidad a quitar'}</label><input class="input tnum" type="number" min="1" max="${t.T}" value="${esc(ui.ganSimN)}" onchange="ui.ganSimN=this.value;ganRenderEdad()" placeholder="0"></div>
+       <div class="field"><label>Sin fecha de nacimiento</label><select class="input" onchange="ui.ganSimSF=this.value;ganRenderEdad()"><option value="conservar" ${ui.ganSimSF==='conservar'?'selected':''}>Conservarlos</option><option value="quitar" ${ui.ganSimSF==='quitar'?'selected':''}>Quitarlos primero</option></select></div>
+     </div>
+     ${sim?`<div class="gan-ch" style="margin:16px -22px 0;padding:14px 22px;border-top:1px solid var(--line)"><div><b>Resultado: ${sim.t.T} animales</b><span>Se quitan ${sim.quitar.length}: ${sim.quitar.filter(a=>a.sexo==='H').length} hembras y ${sim.quitar.filter(a=>a.sexo==='M').length} machos</span></div>
+        <div class="gan-ch-act"><button class="iconbtn" title="Copiar para WhatsApp" onclick="ganCopiarTabla(true)">${gic('copy')}</button><button class="iconbtn" title="PDF" onclick="ganPdfEdad(true)">${ic('print')}</button></div></div>
+       <div style="margin:0 -22px">${ganTablaHTML(sim.t)}</div>
+       <div class="sec-title" style="margin-top:14px">Animales que salen (${sim.quitar.length})<span class="ln"></span></div>
+       <div class="gan-codes">${sim.quitar.map(a=>`<span class="gan-code" onclick="ganFicha(${a.id})"><b>${esc(a.cod)}</b> ${a.sexo==='H'?'H':a.sexo==='M'?'M':''} · ${a.nac?fmtFecha(a.nac):'sin fecha'}</span>`).join('')}</div>
+       ${sim.empate?`<div class="note" style="margin-top:10px">Hay más animales nacidos el ${fmtFecha(sim.empate)} que no entraron en la lista. Si alguno de ellos debe salir en lugar de otro, revisa cuál.</div>`:''}
+       ${(()=>{const sf=sim.quedan.filter(a=>!a.nac);return sf.length?`<div class="note" style="margin-top:10px">Quedan ${sf.length} animal(es) sin fecha de nacimiento (${sf.map(a=>esc(a.cod)).join(', ')}).</div>`:'';})()}`
+     :`<div class="note" style="margin-top:12px">Escribe un número para ver el resultado.</div>`}`:''}
+   </div>
+  </div>`;
+}
+function ganTablaTexto(t,titulo,sub){
+  const L=[`*${titulo}*`];if(sub)L.push(sub);L.push('');
+  t.rows.forEach(r=>L.push(`${r.n}: ${r.h} H · ${r.m} M · ${r.h+r.m}`));L.push(`*Total: ${t.H} H · ${t.M} M · ${t.T}*`);return L.join('\n');
+}
+function ganCopy(txt){
+  const ok=()=>toast('Copiado: pégalo en WhatsApp');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,()=>fb());}else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){toast('No se pudo copiar');}ta.remove();}
+}
+function ganCopiarTabla(sim){
+  const ref=ui.ganEdRef||ganHoy();const list=ganEdadList();const lote=ui.ganEdLote||'Todos los lotes';
+  if(!sim){ganCopy(ganTablaTexto(ganTablaEdad(list,ref),'Ganado – '+lote,'Edades al '+fmtFecha(ref)));return;}
+  const s=ganSimular(list,ref);if(!s)return;
+  ganCopy(ganTablaTexto(s.t,'Ganado – '+lote,`Edades al ${fmtFecha(ref)} · sin los ${s.quitar.length} más ${ui.ganSimModo==='jov'?'jóvenes':'viejos'}`)+'\n\nSalen: '+s.quitar.map(a=>a.cod).join(', '));
+}
+function ganPdfEdad(sim){
+  const ref=ui.ganEdRef||ganHoy();const list=ganEdadList();const lote=ui.ganEdLote||'Todos los lotes';
+  let t=ganTablaEdad(list,ref),sub=`${t.T} animales · edades al ${fmtFecha(ref)}`,extra='';
+  if(sim){const s=ganSimular(list,ref);if(!s)return;t=s.t;sub=`${t.T} animales · sin los ${s.quitar.length} más ${ui.ganSimModo==='jov'?'jóvenes':'viejos'} · edades al ${fmtFecha(ref)}`;
+    extra=`<div class="sec-title" style="margin-top:16px">Animales que salen (${s.quitar.length})<span class="ln"></span></div><p style="line-height:1.7">${s.quitar.map(a=>esc(a.cod)).join(', ')}</p>`;}
+  const body=`<div class="rep-head"><div><div class="rh-brand">${REP_MARK}Frutas La Estrella · Ganadería</div><h2>Ganado – ${esc(lote)}</h2><div class="rh-sub">${sub}</div></div><div class="rh-meta">Emitido<br><b>${fmtFecha(ganHoy())}</b></div></div>
+   <div class="report-sec"><div class="card">${ganTablaHTML(t)}</div>${extra}</div>`;
+  printIsolated(body,'Ganado – '+lote);
+}
+
+/* ----- Lotes ----- */
+function ganRenderLotes(){
+  const B=document.getElementById('ganTabBody');const act=ganActivos();
+  const lotes=ganLotes();const sinLote=act.filter(a=>!a.lote);
+  const card=(l,arr)=>{const t=ganTablaEdad(arr);return `<div class="card panel gan-lote">
+     <div class="ph"><div><h2>${esc(l||'Sin lote')}</h2><p>${arr.length} animales · ${t.H} hembras · ${t.M} machos</p></div>
+       ${l?`<div style="display:flex;gap:6px"><button class="iconbtn" title="Ver animales" onclick="ui.ganLote=${esc(JSON.stringify(l))};ui.ganTab='lista';renderGan()">${ic('list')}</button><button class="iconbtn" title="Tabla por edad" onclick="ui.ganEdLote=${esc(JSON.stringify(l))};ui.ganTab='edad';renderGan()">${ic('table')}</button><button class="iconbtn" title="Renombrar" onclick="ganLoteRen(${esc(JSON.stringify(l))})">${ic('edit')}</button>${arr.length?'':`<button class="iconbtn" title="Eliminar" onclick="ganLoteDel(${esc(JSON.stringify(l))})">${ic('trash')}</button>`}</div>`:''}</div>
+     <div class="gan-minis">${t.rows.map(r=>`<div><span>${r.n}</span><b class="tnum">${r.h+r.m}</b></div>`).join('')}</div></div>`;};
+  B.innerHTML=`<div style="margin-bottom:12px"><button class="btn" onclick="ganLoteNuevo()">${ic('plus')}Nuevo lote</button></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${lotes.map(l=>card(l,act.filter(a=>a.lote===l))).join('')}${sinLote.length?card('',sinLote):''}</div>`;
+}
+function ganLoteNuevo(){
+  showModal('Nuevo lote',`<div class="field"><label>Nombre del lote</label><input class="input" id="gl_n" placeholder="Ej.: Miranda"></div>`,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Crear lote',cls:'btn primary',fn:async()=>{
+    const n=document.getElementById('gl_n').value.trim();if(!n){toast('Escribe el nombre del lote');return;}if(ganLotes().some(l=>l.toLowerCase()===n.toLowerCase())){toast('Ese lote ya existe');return;}
+    GAN.lotes.push(n);await ganSave();closeModal();renderGan();toast('Lote creado');}}]);
+}
+function ganLoteRen(l){
+  showModal('Renombrar lote',`<div class="field"><label>Nuevo nombre</label><input class="input" id="gl_n" value="${esc(l)}"></div>`,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar',cls:'btn primary',fn:async()=>{
+    const n=document.getElementById('gl_n').value.trim();if(!n){toast('Escribe el nombre del lote');return;}
+    GAN.lotes=GAN.lotes.map(x=>x===l?n:x).filter((x,i,a)=>a.indexOf(x)===i);GAN.animales.forEach(a=>{if(a.lote===l)a.lote=n;});
+    GAN.eventos.forEach(e=>{if(e.t==='tras'){if(e.de===l)e.de=n;if(e.para===l)e.para=n;}});
+    if(ui.ganLote===l)ui.ganLote=n;if(ui.ganEdLote===l)ui.ganEdLote=n;await ganSave();closeModal();renderGan();toast('Lote renombrado');}}]);
+}
+function ganLoteDel(l){confirmModal('Eliminar lote',`Se eliminará el lote <b>${esc(l)}</b> (no tiene animales).`,async()=>{GAN.lotes=GAN.lotes.filter(x=>x!==l);await ganSave();closeModal();renderGan();});}
+
+/* ----- Ficha del animal ----- */
+function ganFormHTML(a,pfx){
+  a=a||{};const lotes=ganLotes();
+  const madre=a.madre?ganById(a.madre):null;
+  return `<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    <div class="field"><label>Código</label><input class="input" id="${pfx}_cod" value="${esc(a.cod||'')}"></div>
+    <div class="field"><label>Chip</label><input class="input tnum" id="${pfx}_chip" inputmode="numeric" value="${esc(a.chip||'')}"></div>
+    <div class="field"><label>Fecha de nacimiento</label><input class="input tnum" type="date" id="${pfx}_nac" value="${esc(a.nac||'')}"></div>
+    <div class="field"><label>Género</label><select class="input" id="${pfx}_sexo"><option value="">—</option><option value="H" ${a.sexo==='H'?'selected':''}>Hembra</option><option value="M" ${a.sexo==='M'?'selected':''}>Macho</option></select></div>
+    <div class="field"><label>Lote</label><input class="input" id="${pfx}_lote" list="${pfx}_lotes" value="${esc(a.lote||'')}"><datalist id="${pfx}_lotes">${lotes.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+    <div class="field"><label>Raza</label><input class="input" id="${pfx}_raza" value="${esc(a.raza||'')}" placeholder="Opcional"></div>
+    <div class="field"><label>Madre (código)</label><input class="input" id="${pfx}_madre" value="${esc(madre?madre.cod:(a.madreCod||''))}" placeholder="Opcional"></div>
+    <div class="field"><label>Padre / toro</label><input class="input" id="${pfx}_padre" value="${esc(a.padre||'')}" placeholder="Opcional"></div>
+    <div class="field full" style="grid-column:1/-1"><label>Notas</label><input class="input" id="${pfx}_notas" value="${esc(a.notas||'')}" placeholder="Opcional"></div>
+  </div>`;
+}
+function ganFormRead(pfx){
+  const v=k=>{const e=document.getElementById(pfx+'_'+k);return e?e.value.trim():'';};
+  const mc=v('madre');const m=mc?ganFindCod(mc):null;
+  return {cod:v('cod'),chip:v('chip').replace(/\s/g,''),nac:v('nac'),sexo:v('sexo'),lote:v('lote'),raza:v('raza'),padre:v('padre'),notas:v('notas'),madreCod:mc,madre:m&&m.sexo!=='M'?m.id:null};
+}
+function ganCodDup(cod,chip,exceptId){
+  const c=String(cod).toLowerCase();
+  if(GAN.animales.some(x=>x.id!==exceptId&&x.estado==='A'&&String(x.cod).toLowerCase()===c))return 'Ya hay un animal activo con el código '+cod;
+  if(chip&&GAN.animales.some(x=>x.id!==exceptId&&x.chip&&String(x.chip)===chip))return 'Ya hay un animal con el chip '+chip;
+  return '';
+}
+function ganNuevo(pre){
+  pre=pre||{};if(!pre.lote)pre.lote=ui.ganLote||'';
+  showModal('Nuevo animal',ganFormHTML(pre,'gn')+`<div class="field" style="margin-top:12px"><label>Origen</label><select class="input" id="gn_origen"><option>Nacido en la finca</option><option>Comprado</option><option>Otro</option></select></div>`,
+   [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar animal',cls:'btn primary',fn:async()=>{
+     const d=ganFormRead('gn');if(!d.cod){toast('Escribe el código del animal');return;}if(!d.sexo){toast('Elige el género');return;}
+     const dup=ganCodDup(d.cod,d.chip,null);if(dup){toast(dup);return;}if(d.madreCod&&!d.madre){toast('No encontré una hembra con el código '+d.madreCod);return;}
+     const a={id:ganNewId(),cod:d.cod,chip:d.chip,nac:d.nac,sexo:d.sexo,lote:d.lote,raza:d.raza,madre:d.madre,padre:d.padre,notas:d.notas,origen:document.getElementById('gn_origen').value,estado:'A'};
+     GAN.animales.push(a);if(a.lote&&!GAN.lotes.includes(a.lote))GAN.lotes.push(a.lote);await ganSave();closeModal();render();toast('Animal '+a.cod+' agregado');}}]);
+}
+function ganEvTexto(e,id){
+  const A=x=>{const a=ganById(x);return a?esc(a.cod):'?';};
+  switch(e.t){
+    case 'tras':return `Traslado: ${esc(e.de||'sin lote')} → <b>${esc(e.para||'sin lote')}</b>`;
+    case 'serv':return `Servicio (${esc(e.tipo||'monta')})${e.toro?' · '+esc(e.toro):''}`;
+    case 'palp':return `Palpación: <b>${e.res==='P'?'preñada':'vacía'}</b>${+e.meses?' · '+e.meses+' meses':''}`;
+    case 'parto':return `Parto${e.cria?' · cría <a class="linkbtn" onclick="ganFicha(${e.cria})">'+A(e.cria)+'</a>':''}${e.sexo?' ('+ganSexoTxt(e.sexo).toLowerCase()+')':''}${e.nota?' · '+esc(e.nota):''}`;
+    case 'abor':return 'Aborto'+(e.nota?' · '+esc(e.nota):'');
+    case 'san':return `${esc(e.cat||'Sanidad')}: <b>${esc(e.prod||'')}</b>${e.dosis?' · '+esc(e.dosis):''}${(e.as||[]).length>1?` · grupo de ${e.as.length}`:''}`;
+    case 'peso':return `Pesaje: <b>${ganNum(e.kg)} kg</b>`;
+    case 'sal':return (e.tipo==='M'?'Muerte':'Venta')+(e.quien?' · '+esc(e.quien):'')+(e.causa?' · '+esc(e.causa):'');
+    case 'ent':return 'Entrada / compra'+(e.quien?' · '+esc(e.quien):'');
+    default:return esc(GAN_EV_LBL[e.t]||e.t);
+  }
+}
+function ganFicha(id){
+  const a=ganById(id);if(!a)return;
+  const ev=ganEvAnimal(id).sort((x,y)=>y.f.localeCompare(x.f)||y.id-x.id);
+  const crias=GAN.animales.filter(x=>x.madre===id).sort((x,y)=>(y.nac||'').localeCompare(x.nac||''));
+  const madre=a.madre?ganById(a.madre):null;const p=ganUltPeso(id);const g=ganGDP(id);const ret=ganRetiro(id);
+  const r=a.sexo==='H'?ganRepro(a):null;
+  const pill=(l,v)=>`<div class="gan-pill"><span>${l}</span><b>${v}</b></div>`;
+  const act=a.estado==='A';
+  const body=`
+   <div class="gan-pills">
+     ${pill('Edad',ganEdadTxt(a.nac))}${pill('Género',ganSexoTxt(a.sexo))}${pill('Lote',esc(a.lote||'—'))}
+     ${pill('Estado',a.estado==='A'?'En la finca':a.estado==='V'?'Vendido':'Muerto')}
+     ${r&&r.st?pill('Reproducción',esc(r.lbl)+(r.fpp?' · parto '+fmtFecha(r.fpp):'')):''}
+     ${p?pill('Último peso',ganNum(p.kg)+' kg'+(g!=null?' · '+Math.round(g)+' g/día':'')):''}
+     ${madre?pill('Madre',`<a class="linkbtn" onclick="ganFicha(${madre.id})">${esc(madre.cod)}</a>`):''}
+   </div>
+   ${ret?`<div class="note" style="margin-bottom:12px;border-left-color:var(--amber)">En retiro por medicamento hasta el ${fmtFecha(ret)}: no vender para consumo antes de esa fecha.</div>`:''}
+   ${act?`<div class="gan-acts">
+     <button class="btn sm" onclick="ganPesoUno(${id})">${gic('scale')}Pesar</button>
+     ${a.sexo==='H'?`<button class="btn sm" onclick="ganRepModal({a:${id}})">${gic('heart')}Evento reproductivo</button>`:''}
+     <button class="btn sm" onclick="ganSanModal({ids:[${id}]})">${gic('syringe')}Aplicación</button>
+     <button class="btn sm" onclick="ganTraslado([${id}])">${gic('move')}Trasladar</button>
+     <button class="btn sm" onclick="ganSalidaModal('V',[${id}])">${gic('out')}Vender</button>
+     <button class="btn sm" onclick="ganSalidaModal('M',[${id}])">Muerte</button>
+   </div>`:''}
+   <div class="sec-title" style="margin-top:6px">Datos<span class="ln"></span></div>
+   ${ganFormHTML(a,'gf')}
+   ${crias.length?`<div class="sec-title" style="margin-top:18px">Crías (${crias.length})<span class="ln"></span></div><div class="gan-codes">${crias.map(c=>`<span class="gan-code" onclick="ganFicha(${c.id})"><b>${esc(c.cod)}</b> ${c.sexo||''} · ${fmtFecha(c.nac)}${c.estado!=='A'?' · '+(c.estado==='V'?'vendido':'muerto'):''}</span>`).join('')}</div>`:''}
+   <div class="sec-title" style="margin-top:18px">Historial<span class="ln"></span></div>
+   ${ev.length?`<div class="gan-tl">${ev.map(e=>`<div class="gan-tl-it"><span class="tnum">${fmtFecha(e.f)}</span><div>${ganEvTexto(e,id)}</div>${(e.a===id&&e.t!=='parto')||(e.t==='san')?`<button class="iconbtn" title="Eliminar" onclick="ganEvDel(${e.id},${id})">${ic('trash')}</button>`:''}</div>`).join('')}</div>`:'<p style="color:var(--muted)">Sin eventos registrados.</p>'}
+   <div style="margin-top:18px;text-align:right"><button class="btn sm ghost" style="color:var(--red)" onclick="ganDelAnimal(${id})">${ic('trash')}Eliminar animal</button></div>`;
+  showModal(`Animal ${esc(a.cod)}`,body,[{label:'Cerrar',cls:'btn',fn:closeModal},{label:'Guardar cambios',cls:'btn primary',fn:async()=>{
+    const d=ganFormRead('gf');if(!d.cod){toast('Escribe el código del animal');return;}
+    const dup=ganCodDup(d.cod,d.chip,id);if(dup){toast(dup);return;}if(d.madreCod&&!d.madre){toast('No encontré una hembra con el código '+d.madreCod);return;}
+    if(d.madre===id){toast('Un animal no puede ser su propia madre');return;}
+    if((a.lote||'')!==d.lote)GAN.eventos.push({id:ganNewId(),t:'tras',a:id,f:ganHoy(),de:a.lote||'',para:d.lote});
+    Object.assign(a,{cod:d.cod,chip:d.chip,nac:d.nac,sexo:d.sexo,lote:d.lote,raza:d.raza,madre:d.madre,padre:d.padre,notas:d.notas});
+    if(d.lote&&!GAN.lotes.includes(d.lote))GAN.lotes.push(d.lote);
+    await ganSave();closeModal();render();toast('Cambios guardados');}}]);
+}
+function ganEvDel(evId,animalId){
+  const e=GAN.eventos.find(x=>x.id===evId);if(!e)return;
+  const grupo=Array.isArray(e.as)&&e.as.length>1;
+  confirmModal('Eliminar registro',grupo?`Este registro (${esc(GAN_EV_LBL[e.t])}) incluye ${e.as.length} animales. ¿Quitar solo a este animal del registro?`:`Se eliminará el registro de ${esc((GAN_EV_LBL[e.t]||'').toLowerCase())} del ${fmtFecha(e.f)}.`,async()=>{
+    if(grupo){e.as=e.as.filter(x=>x!==animalId);}else{GAN.eventos=GAN.eventos.filter(x=>x.id!==evId);if(e.t==='sal'||e.t==='ent'){/* se maneja desde Pesajes y ventas */}}
+    if(e.t==='tras'){const a=ganById(animalId);const later=GAN.eventos.filter(x=>x.t==='tras'&&x.a===animalId).sort((x,y)=>y.f.localeCompare(x.f)||y.id-x.id)[0];if(a&&!later&&a.lote===e.para&&e.de!=null){a.lote=e.de;}}
+    await ganSave();ganFicha(animalId);toast('Registro eliminado');});
+}
+function ganDelAnimal(id){
+  const a=ganById(id);if(!a)return;
+  confirmModal('Eliminar animal',`Se eliminará <b>${esc(a.cod)}</b> y todo su historial. Si salió de la finca, usa mejor <b>Vender</b> o <b>Muerte</b> para conservar el registro.`,async()=>{
+    GAN.animales=GAN.animales.filter(x=>x.id!==id);GAN.animales.forEach(x=>{if(x.madre===id)x.madre=null;});
+    GAN.eventos=GAN.eventos.filter(e=>{if(e.a===id)return false;if(Array.isArray(e.as)){e.as=e.as.filter(x=>x!==id);return e.as.length>0;}return true;});
+    GAN.eventos.forEach(e=>{if(e.cria===id)e.cria=null;});ui.ganSel.delete(id);
+    await ganSave();closeModal();render();toast('Animal eliminado');});
+}
+function ganTraslado(ids){
+  ids=ids.filter(id=>{const a=ganById(id);return a&&a.estado==='A';});if(!ids.length){toast('Selecciona animales');return;}
+  const lotes=ganLotes();
+  showModal(`Trasladar ${ids.length} animal(es)`,`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+     <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gt_f" value="${ganHoy()}"></div>
+     <div class="field"><label>Lote de destino</label><input class="input" id="gt_l" list="gt_ls" placeholder="Elige o escribe un lote nuevo"><datalist id="gt_ls">${lotes.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div></div>
+     <div class="gan-codes" style="margin-top:12px">${ids.map(id=>{const a=ganById(id);return `<span class="gan-code"><b>${esc(a.cod)}</b> ${esc(a.lote||'sin lote')}</span>`;}).join('')}</div>`,
+   [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Trasladar',cls:'btn primary',fn:async()=>{
+     const f=document.getElementById('gt_f').value||ganHoy();const l=document.getElementById('gt_l').value.trim();if(!l){toast('Escribe el lote de destino');return;}
+     let n=0;ids.forEach(id=>{const a=ganById(id);if(a.lote===l)return;GAN.eventos.push({id:ganNewId(),t:'tras',a:id,f,de:a.lote||'',para:l});a.lote=l;n++;});
+     if(!GAN.lotes.includes(l))GAN.lotes.push(l);ui.ganSel.clear();await ganSave();closeModal();render();toast(n+' animal(es) trasladado(s) a '+l);}}]);
+}
+
+/* ----- Importar Excel de Control Ganadero ----- */
+function ganImportPick(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';inp.multiple=true;
+  inp.onchange=()=>{if(inp.files&&inp.files.length)ganImportFiles([...inp.files]);};inp.click();
+}
+async function ganImportFiles(files){
+  let all=[];
+  for(const f of files){
+    try{let rows;if(/\.csv$/i.test(f.name)||/text\/csv/.test(f.type))rows=ganReadCsv(await f.text());else rows=await ganReadXlsx(await f.arrayBuffer());
+      const p=ganParseRows(rows);if(!p){toast('No encontré la columna CÓDIGO en '+f.name);continue;}all=all.concat(p.rows);}
+    catch(e){console.error(e);toast(e&&e.message==='nozip'?'Ese archivo no es un Excel .xlsx. Expórtalo de nuevo o guárdalo como .xlsx':'No se pudo leer '+f.name);}
+  }
+  if(!all.length)return;ganImportPreview(all,files.map(f=>f.name));
+}
+function ganImportPlan(rows){
+  const plan={nuevos:[],cambios:[],iguales:[],reactiva:[],faltan:[],lotes:new Set()};const usados=new Set();
+  rows.forEach(r=>{
+    if(r.lote)plan.lotes.add(r.lote);
+    let a=null;if(r.chip)a=GAN.animales.find(x=>x.chip&&String(x.chip)===r.chip&&!usados.has(x.id));
+    if(!a)a=GAN.animales.find(x=>String(x.cod)===r.cod&&!usados.has(x.id)&&(!r.chip||!x.chip||String(x.chip)===r.chip));
+    if(!a){plan.nuevos.push(r);return;}usados.add(a.id);
+    const ch=[];if(r.lote&&r.lote!==(a.lote||''))ch.push('lote');if(r.nac&&r.nac!==(a.nac||''))ch.push('nacimiento');if(r.sexo&&r.sexo!==a.sexo)ch.push('género');if(r.chip&&r.chip!==(a.chip||''))ch.push('chip');if(r.cod!==String(a.cod))ch.push('código');
+    if(a.estado!=='A')plan.reactiva.push({a,r});
+    if(ch.length)plan.cambios.push({a,r,ch});else plan.iguales.push({a,r});
+  });
+  plan.faltan=ganActivos().filter(a=>a.lote&&plan.lotes.has(a.lote)&&!usados.has(a.id));
+  return plan;
+}
+function ganImportPreview(rows,names){
+  const plan=ganImportPlan(rows);ui._ganImp={rows,plan};
+  const porLote={};rows.forEach(r=>{const k=r.lote||'Sin lote';porLote[k]=porLote[k]||{h:0,m:0,t:0};porLote[k].t++;if(r.sexo==='H')porLote[k].h++;if(r.sexo==='M')porLote[k].m++;});
+  const sinF=rows.filter(r=>!r.nac).length;
+  const body=`<p style="color:var(--muted);margin-bottom:12px">${names.map(esc).join(', ')} · ${rows.length} animales leídos</p>
+   <div class="tablewrap" style="margin-bottom:14px"><table><thead><tr><th>Lote</th><th class="r">Hembras</th><th class="r">Machos</th><th class="r">Total</th></tr></thead><tbody>
+    ${Object.entries(porLote).map(([l,v])=>`<tr><td>${esc(l)}</td><td class="r tnum">${v.h}</td><td class="r tnum">${v.m}</td><td class="r tnum"><b>${v.t}</b></td></tr>`).join('')}</tbody></table></div>
+   <div class="gan-pills">
+     <div class="gan-pill"><span>Nuevos</span><b>${plan.nuevos.length}</b></div>
+     <div class="gan-pill"><span>Con cambios</span><b>${plan.cambios.length}</b></div>
+     <div class="gan-pill"><span>Sin cambios</span><b>${plan.iguales.length}</b></div>
+   </div>
+   ${plan.cambios.length?`<details style="margin:10px 0"><summary style="cursor:pointer;color:var(--muted)">Ver cambios</summary><div class="gan-codes" style="margin-top:8px">${plan.cambios.slice(0,300).map(c=>`<span class="gan-code"><b>${esc(c.r.cod)}</b> ${c.ch.join(', ')}</span>`).join('')}</div></details>`:''}
+   ${plan.reactiva.length?`<div class="note" style="margin-top:10px">${plan.reactiva.length} animal(es) figuran vendidos o muertos en la app pero vienen en el archivo; quedarán otra vez como activos.</div>`:''}
+   ${sinF?`<div class="note" style="margin-top:10px">${sinF} animal(es) vienen sin fecha de nacimiento.</div>`:''}
+   ${plan.faltan.length?`<div class="note" style="margin-top:10px;border-left-color:var(--amber)"><b>${plan.faltan.length} animal(es)</b> de ${[...plan.lotes].map(esc).join(', ')} están en la app pero no vienen en el archivo: ${plan.faltan.slice(0,40).map(a=>esc(a.cod)).join(', ')}${plan.faltan.length>40?'…':''}
+      <label class="gan-sw" style="margin-top:8px"><input type="checkbox" id="gi_baja"><span>Darlos de baja (salida sin detalle)</span></label></div>`:''}`;
+  showModal('Importar animales',body,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:plan.nuevos.length||plan.cambios.length?'Importar':'Listo',cls:'btn primary',fn:ganImportApply}]);
+}
+async function ganImportApply(){
+  const {rows,plan}=ui._ganImp||{};if(!plan){closeModal();return;}
+  const hoy=ganHoy();const baja=document.getElementById('gi_baja');
+  plan.nuevos.forEach(r=>{const a={id:ganNewId(),cod:r.cod,chip:r.chip,nac:r.nac,sexo:r.sexo,lote:r.lote,raza:r.raza,madre:null,madreCod:r.madre||'',padre:'',notas:'',origen:'Importado',estado:'A'};GAN.animales.push(a);});
+  ganIdx=null;
+  plan.cambios.forEach(({a,r})=>{if(r.lote&&r.lote!==(a.lote||'')){GAN.eventos.push({id:ganNewId(),t:'tras',a:a.id,f:hoy,de:a.lote||'',para:r.lote,imp:1});a.lote=r.lote;}
+    if(r.nac)a.nac=r.nac;if(r.sexo)a.sexo=r.sexo;if(r.chip)a.chip=r.chip;a.cod=r.cod;});
+  plan.reactiva.forEach(({a})=>{a.estado='A';delete a.fsal;});
+  /* madres que vienen en el archivo */
+  GAN.animales.forEach(a=>{if(!a.madre&&a.madreCod){const m=ganFindCod(a.madreCod);if(m&&m.sexo==='H'&&m.id!==a.id){a.madre=m.id;}}});
+  if(baja&&baja.checked&&plan.faltan.length){const ids=plan.faltan.map(a=>a.id);GAN.eventos.push({id:ganNewId(),t:'sal',tipo:'O',as:ids,f:hoy,quien:'',causa:'No figura en el archivo importado'});plan.faltan.forEach(a=>{a.estado='V';a.fsal=hoy;});}
+  plan.lotes.forEach(l=>{if(!GAN.lotes.includes(l))GAN.lotes.push(l);});
+  ui._ganImp=null;await ganSave();closeModal();ui.ganTab='lista';render();
+  toast(`Importación lista: ${plan.nuevos.length} nuevo(s), ${plan.cambios.length} actualizado(s)`);
+}
+
+/* ===================== SELECTOR DE ANIMALES (lotes / códigos) ===================== */
+function ganPickHTML(pfx,opts){
+  opts=opts||{};const ids=opts.ids||[];const modo=ids.length||opts.modo==='cod'?'cod':'lote';
+  const codes=ids.map(id=>{const a=ganById(id);return a?a.cod:'';}).filter(Boolean).join(', ');
+  return `<div class="gan-pick" id="${pfx}_pick" data-modo="${modo}">
+    <div class="seg" style="margin-bottom:10px"><button type="button" class="seg-btn ${modo==='lote'?'on':''}" onclick="ganPickModo('${pfx}','lote')">Por lote</button><button type="button" class="seg-btn ${modo==='cod'?'on':''}" onclick="ganPickModo('${pfx}','cod')">Por código</button></div>
+    <div class="gan-pick-lote" style="${modo==='lote'?'':'display:none'}">
+      <div class="gan-lotechk">${ganLotes().map(l=>`<label><input type="checkbox" value="${esc(l)}" onchange="ganPickUpd('${pfx}')"><span>${esc(l)} <i>${ganActivos().filter(a=>a.lote===l).length}</i></span></label>`).join('')}</div>
+      <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:10px">
+        <div class="field"><label>Género</label><select class="input" id="${pfx}_sx" onchange="ganPickUpd('${pfx}')"><option value="">Todos</option><option value="H">Solo hembras</option><option value="M">Solo machos</option></select></div>
+        <div class="field"><label>Edad desde (meses)</label><input class="input tnum" type="number" min="0" id="${pfx}_e1" oninput="ganPickUpd('${pfx}')" placeholder="0"></div>
+        <div class="field"><label>Edad hasta (meses)</label><input class="input tnum" type="number" min="0" id="${pfx}_e2" oninput="ganPickUpd('${pfx}')" placeholder="sin límite"></div>
+      </div>
+    </div>
+    <div class="gan-pick-cod" style="${modo==='cod'?'':'display:none'}">
+      <textarea class="input" id="${pfx}_cods" rows="3" oninput="ganPickUpd('${pfx}')" placeholder="Códigos o chips separados por coma, espacio o renglón">${esc(codes)}</textarea>
+    </div>
+    <div class="gan-pick-res" id="${pfx}_res"></div>
+  </div>`;
+}
+function ganPickModo(pfx,m){const w=document.getElementById(pfx+'_pick');if(!w)return;w.dataset.modo=m;w.querySelectorAll('.seg-btn').forEach((b,i)=>b.classList.toggle('on',(i===0)===(m==='lote')));w.querySelector('.gan-pick-lote').style.display=m==='lote'?'':'none';w.querySelector('.gan-pick-cod').style.display=m==='cod'?'':'none';ganPickUpd(pfx);}
+function ganPickRead(pfx){
+  const w=document.getElementById(pfx+'_pick');if(!w)return {ids:[],bad:[]};
+  if(w.dataset.modo==='cod'){
+    const toks=(document.getElementById(pfx+'_cods').value||'').split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean);const ids=[],bad=[];
+    toks.forEach(t=>{const a=ganFindCod(t);if(a&&a.estado==='A'){if(!ids.includes(a.id))ids.push(a.id);}else bad.push(t);});return {ids,bad};
+  }
+  const ls=[...w.querySelectorAll('.gan-lotechk input:checked')].map(i=>i.value);const sx=document.getElementById(pfx+'_sx').value;
+  const e1=document.getElementById(pfx+'_e1').value,e2=document.getElementById(pfx+'_e2').value;
+  const ids=ganActivos().filter(a=>{if(!ls.includes(a.lote))return false;if(sx&&a.sexo!==sx)return false;
+    if(e1!==''||e2!==''){const m=ganMeses(a.nac);if(m==null)return false;if(e1!==''&&m<+e1)return false;if(e2!==''&&m>+e2)return false;}return true;}).map(a=>a.id);
+  return {ids,bad:[]};
+}
+function ganPickUpd(pfx){
+  const el=document.getElementById(pfx+'_res');if(!el)return;const {ids,bad}=ganPickRead(pfx);
+  const list=ids.map(id=>ganById(id));const ret=list.filter(a=>ganRetiro(a.id));
+  el.innerHTML=`<div class="gan-pick-n"><b>${ids.length}</b> animal(es)${ids.length?` · ${list.filter(a=>a.sexo==='H').length} H · ${list.filter(a=>a.sexo==='M').length} M`:''}</div>
+   ${bad.length?`<div class="note" style="margin-top:6px;border-left-color:var(--amber)">No encontré en la finca: ${bad.map(esc).join(', ')}</div>`:''}
+   ${el.dataset.retiro&&ret.length?`<div class="note" style="margin-top:6px;border-left-color:var(--red)">En retiro por medicamento: ${ret.map(a=>esc(a.cod)+' (hasta '+fmtFecha(ganRetiro(a.id))+')').join(', ')}</div>`:''}`;
+}
+
+/* ===================== REPRODUCCIÓN ===================== */
+function renderGanRep(){
+  ganUi();
+  document.getElementById('topctl').innerHTML=`<button class="btn" onclick="ganPalpLote()">Palpación por lote</button><button class="btn primary" onclick="ganRepModal({})">${ic('plus')}Registrar evento</button>`;
+  const C=document.getElementById('content');
+  if(!GAN.animales.length){C.innerHTML=ganEmpty();return;}
+  const vientres=ganActivos().filter(a=>ganEsVientre(a)&&(!ui.ganRepLote||a.lote===ui.ganRepLote));
+  const R=vientres.map(a=>({a,r:ganRepro(a)}));
+  const pre=R.filter(x=>x.r.st==='P').length,vac=R.filter(x=>x.r.st==='V').length,serv=R.filter(x=>x.r.st==='S').length;
+  const hace12=ganAddDias(ganHoy(),-365);
+  const partos12=GAN.eventos.filter(e=>e.t==='parto'&&e.f>=hace12&&(!ui.ganRepLote||(ganById(e.a)||{}).lote===ui.ganRepLote)).length;
+  const ieps=R.map(x=>x.r.iep).filter(v=>v!=null);const iep=ieps.length?Math.round(ieps.reduce((s,v)=>s+v,0)/ieps.length):null;
+  const abiertos=R.map(x=>x.r.abiertos).filter(v=>v!=null);const dab=abiertos.length?Math.round(abiertos.reduce((s,v)=>s+v,0)/abiertos.length):null;
+  const prox=R.filter(x=>x.r.fpp&&(x.r.st==='P'||x.r.st==='S')).sort((x,y)=>x.r.fpp.localeCompare(y.r.fpp));
+  const ordSt={P:0,S:1,V:2,N:3,'':4};
+  const filas=R.slice().sort((x,y)=>(ordSt[x.r.st]-ordSt[y.r.st])||ganCmpCod(x.a,y.a));
+  C.innerHTML=`
+   <div class="filters"><div class="field"><label>Lote</label><select class="input" onchange="ui.ganRepLote=this.value;renderGanRep()">${ganLoteOpts(ui.ganRepLote,'Todos')}</select></div></div>
+   <div class="grid kpis gan-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="card kpi lead"><div class="lab">Hembras de vientre</div><div class="val tnum">${vientres.length}</div><div class="meta">desde ${GAN_VIENTRE_MESES} meses o con historial</div></div>
+     <div class="card kpi"><div class="lab">Preñadas</div><div class="val tnum">${pre}</div><div class="meta">${vientres.length?Math.round(pre/vientres.length*100):0}% de los vientres</div></div>
+     <div class="card kpi"><div class="lab">Vacías</div><div class="val tnum">${vac}</div><div class="meta">${serv} servida(s) sin confirmar</div></div>
+     <div class="card kpi"><div class="lab">Partos (12 meses)</div><div class="val tnum">${partos12}</div></div>
+     <div class="card kpi"><div class="lab">Intervalo entre partos</div><div class="val tnum">${iep!=null?iep+' d':'—'}</div><div class="meta">${dab!=null?'Días abiertos prom.: '+dab:'&nbsp;'}</div></div>
+   </div>
+   <div class="sec-title">${ic('calendar')}Próximos partos<span class="ln"></span></div>
+   <div class="card" style="margin-bottom:18px"><div class="tablewrap" style="border:none"><table><thead><tr><th>Hembra</th><th>Lote</th><th>Estado</th><th>Parto probable</th><th class="r">Faltan</th></tr></thead><tbody>
+    ${prox.length?prox.slice(0,40).map(x=>{const d=ganDiasEntre(ganHoy(),x.r.fpp);return `<tr class="gan-row" onclick="ganFicha(${x.a.id})"><td><b>${esc(x.a.cod)}</b></td><td>${esc(x.a.lote||'—')}</td><td>${esc(x.r.lbl)}</td><td class="tnum">${fmtFecha(x.r.fpp)}</td><td class="r tnum" style="color:${d<0?'var(--red)':d<=30?'var(--amber)':'inherit'}">${d<0?'hace '+(-d)+' d':d+' d'}</td></tr>`;}).join(''):'<tr><td colspan="5" style="padding:16px;color:var(--muted)">Registra servicios o palpaciones para ver los partos esperados.</td></tr>'}
+   </tbody></table></div></div>
+   <div class="sec-title">${gic('heart')}Hembras de vientre<span class="ln"></span></div>
+   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>Código</th><th>Lote</th><th class="gan-sm-hide">Edad</th><th>Estado</th><th class="r">Partos</th><th class="gan-sm-hide">Último parto</th><th class="r gan-sm-hide">Días abiertos</th></tr></thead><tbody>
+    ${filas.length?filas.map(({a,r})=>`<tr class="gan-row" onclick="ganFicha(${a.id})"><td><b>${esc(a.cod)}</b></td><td>${esc(a.lote||'—')}</td><td class="gan-sm-hide tnum">${ganEdadTxt(a.nac)}</td><td>${ganEstadoChip(a)||'<span style="color:var(--muted)">Sin datos</span>'}</td><td class="r tnum">${r.partos}</td><td class="gan-sm-hide tnum">${fmtFecha(r.ultParto)}</td><td class="r tnum gan-sm-hide">${r.abiertos!=null?r.abiertos:'—'}</td></tr>`).join(''):'<tr><td colspan="7" style="padding:16px;color:var(--muted)">No hay hembras de vientre en este lote.</td></tr>'}
+   </tbody></table></div></div>`;
+}
+function ganHembrasDL(id){return `<datalist id="${id}">${ganActivos().filter(a=>a.sexo==='H').sort(ganCmpCod).map(a=>`<option value="${esc(a.cod)}">${esc(a.lote||'')}</option>`).join('')}</datalist>`;}
+function ganRepModal(o){
+  o=o||{};const a=o.a?ganById(o.a):null;const t=o.t||'serv';
+  const body=`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="field"><label>Evento</label><select class="input" id="gr_t" onchange="ganRepTipo()"><option value="serv" ${t==='serv'?'selected':''}>Servicio (monta o inseminación)</option><option value="palp" ${t==='palp'?'selected':''}>Palpación</option><option value="parto" ${t==='parto'?'selected':''}>Parto</option><option value="abor" ${t==='abor'?'selected':''}>Aborto</option></select></div>
+     <div class="field"><label>Hembra (código)</label><input class="input" id="gr_a" list="gr_al" value="${a?esc(a.cod):''}" placeholder="Código o chip">${ganHembrasDL('gr_al')}</div>
+     <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gr_f" value="${ganHoy()}"></div>
+   </div>
+   <div class="form-grid gr-x" data-t="serv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
+     <div class="field"><label>Tipo</label><select class="input" id="gr_st"><option>Monta natural</option><option>Inseminación</option></select></div>
+     <div class="field"><label>Toro o pajilla</label><input class="input" id="gr_toro" placeholder="Opcional"></div>
+   </div>
+   <div class="form-grid gr-x" data-t="palp" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
+     <div class="field"><label>Resultado</label><select class="input" id="gr_res"><option value="P">Preñada</option><option value="V">Vacía</option></select></div>
+     <div class="field"><label>Meses de preñez</label><input class="input tnum" type="number" min="0" max="9.5" step="0.5" id="gr_mes" placeholder="Opcional"></div>
+   </div>
+   <div class="form-grid gr-x" data-t="parto" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
+     <div class="field"><label>Código de la cría</label><input class="input" id="gr_cc" placeholder="Ej.: ${ganSugCod()}"></div>
+     <div class="field"><label>Género de la cría</label><select class="input" id="gr_cs"><option value="">—</option><option value="H">Hembra</option><option value="M">Macho</option></select></div>
+     <div class="field"><label>Chip de la cría</label><input class="input tnum" id="gr_cchip" placeholder="Opcional"></div>
+     <div class="field"><label>Peso al nacer (kg)</label><input class="input tnum" type="number" min="0" step="0.1" id="gr_ckg" placeholder="Opcional"></div>
+     <label class="gan-sw" style="grid-column:1/-1"><input type="checkbox" id="gr_muerta"><span>La cría nació muerta (no se agrega al inventario)</span></label>
+   </div>
+   <div class="form-grid gr-x" data-t="abor" style="grid-template-columns:1fr;margin-top:12px"><div class="field"><label>Nota</label><input class="input" id="gr_nota" placeholder="Opcional"></div></div>`;
+  showModal('Evento reproductivo',body,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar',cls:'btn primary',fn:ganRepSave}]);
+  ganRepTipo();
+}
+function ganSugCod(){const nums=GAN.animales.map(a=>String(a.cod)).filter(c=>/^\d{1,5}$/.test(c)&&!/^0/.test(c)).map(Number).filter(n=>n<8000);return nums.length?Math.max(...nums)+1:1;}
+function ganRepTipo(){const t=document.getElementById('gr_t').value;document.querySelectorAll('.gr-x').forEach(el=>el.style.display=el.dataset.t===t?'':'none');}
+async function ganRepSave(){
+  const t=document.getElementById('gr_t').value;const a=ganFindCod(document.getElementById('gr_a').value);const f=document.getElementById('gr_f').value||ganHoy();
+  if(!a||a.sexo!=='H'){toast('Escribe el código de una hembra de la finca');return;}
+  const ev={id:ganNewId(),t,a:a.id,f};
+  if(t==='serv'){ev.tipo=document.getElementById('gr_st').value;ev.toro=document.getElementById('gr_toro').value.trim();}
+  if(t==='palp'){ev.res=document.getElementById('gr_res').value;const m=+document.getElementById('gr_mes').value||0;if(m)ev.meses=m;}
+  if(t==='abor'){ev.nota=document.getElementById('gr_nota').value.trim();}
+  if(t==='parto'){
+    const muerta=document.getElementById('gr_muerta').checked;const cc=document.getElementById('gr_cc').value.trim();const cs=document.getElementById('gr_cs').value;const chip=document.getElementById('gr_cchip').value.replace(/\s/g,'');const kg=+document.getElementById('gr_ckg').value||0;
+    ev.sexo=cs;
+    if(muerta){ev.nota='Cría nació muerta';}
+    else{if(!cc){toast('Escribe el código de la cría');return;}if(!cs){toast('Elige el género de la cría');return;}const dup=ganCodDup(cc,chip,null);if(dup){toast(dup);return;}
+      const c={id:ganNewId(),cod:cc,chip,nac:f,sexo:cs,lote:a.lote||'',raza:a.raza||'',madre:a.id,padre:'',notas:'',origen:'Nacido en la finca',estado:'A'};GAN.animales.push(c);ev.cria=c.id;
+      if(kg)GAN.eventos.push({id:ganNewId(),t:'peso',a:c.id,f,kg});}
+  }
+  GAN.eventos.push(ev);await ganSave();closeModal();render();toast(GAN_EV_LBL[t]+' registrado'+(t==='parto'&&ev.cria?' · cría agregada al inventario':''));
+}
+function ganPalpLote(){
+  const lotes=ganLotes();const l0=ui.ganRepLote||lotes[0]||'';
+  showModal('Palpación por lote',`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="field"><label>Lote</label><select class="input" id="gp_l" onchange="ganPalpRows()">${ganLoteOpts(l0)}</select></div>
+     <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gp_f" value="${ganHoy()}"></div></div>
+     <p style="color:var(--muted);margin:10px 0">Marca solo las que palpaste; las que dejes en blanco no se registran.</p>
+     <div id="gp_rows"></div>`,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar palpaciones',cls:'btn primary',fn:async()=>{
+       const f=document.getElementById('gp_f').value||ganHoy();let n=0;
+       document.querySelectorAll('#gp_rows [data-id]').forEach(tr=>{const res=tr.querySelector('select').value;if(!res)return;const m=+tr.querySelector('input').value||0;const ev={id:ganNewId(),t:'palp',a:+tr.dataset.id,f,res};if(m&&res==='P')ev.meses=m;GAN.eventos.push(ev);n++;});
+       if(!n){toast('Marca al menos una hembra');return;}await ganSave();closeModal();render();toast(n+' palpación(es) registrada(s)');}}]);
+  ganPalpRows();
+}
+function ganPalpRows(){
+  const l=document.getElementById('gp_l').value;const vs=ganActivos().filter(a=>a.lote===l&&ganEsVientre(a)).sort(ganCmpCod);
+  document.getElementById('gp_rows').innerHTML=vs.length?`<div class="tablewrap"><table><thead><tr><th>Hembra</th><th>Estado actual</th><th>Resultado</th><th>Meses</th></tr></thead><tbody>${vs.map(a=>`<tr data-id="${a.id}"><td><b>${esc(a.cod)}</b> <span style="color:var(--muted)">${ganEdadTxt(a.nac)}</span></td><td>${esc(ganRepro(a).lbl||'—')}</td>
+    <td><select class="input" style="min-width:110px"><option value="">—</option><option value="P">Preñada</option><option value="V">Vacía</option></select></td><td><input class="input tnum" type="number" min="0" max="9.5" step="0.5" style="width:80px" placeholder="—"></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--muted)">No hay hembras de vientre en este lote.</p>';
+}
+
+/* ===================== SANIDAD ===================== */
+function ganSanProximas(){
+  const by={};GAN.eventos.filter(e=>e.t==='san').forEach(e=>{const k=ganKey(e.cat+'|'+e.prod);if(!by[k]||e.f>by[k].f||(e.f===by[k].f&&e.id>by[k].id))by[k]=e;});
+  return Object.values(by).filter(e=>e.prox&&!e.listo).sort((a,b)=>a.prox.localeCompare(b.prox));
+}
+function ganLotesDe(ids){const c={};ids.forEach(id=>{const a=ganById(id);if(a){const l=a.lote||'Sin lote';c[l]=(c[l]||0)+1;}});return Object.entries(c).map(([l,n])=>`${esc(l)} (${n})`).join(', ');}
+function renderGanSan(){
+  ganUi();
+  document.getElementById('topctl').innerHTML=`<button class="btn primary" onclick="ganSanModal({})">${ic('plus')}Registrar aplicación</button>`;
+  const C=document.getElementById('content');
+  if(!GAN.animales.length){C.innerHTML=ganEmpty();return;}
+  const y=String(new Date().getFullYear());const hoy=ganHoy();
+  const evs=GAN.eventos.filter(e=>e.t==='san'&&(!ui.ganSanLote||(e.as||[]).some(id=>(ganById(id)||{}).lote===ui.ganSanLote))).sort((a,b)=>b.f.localeCompare(a.f)||b.id-a.id);
+  const delAno=evs.filter(e=>e.f.startsWith(y));const trat=new Set();delAno.forEach(e=>(e.as||[]).forEach(id=>trat.add(id)));
+  const prox=ganSanProximas().filter(e=>!ui.ganSanLote||(e.as||[]).some(id=>(ganById(id)||{}).lote===ui.ganSanLote));
+  const venc=prox.filter(e=>e.prox<hoy).length,p30=prox.filter(e=>e.prox>=hoy&&e.prox<=ganAddDias(hoy,30)).length;
+  const enRet=ganActivos().filter(a=>ganRetiro(a.id)).length;
+  const costo=delAno.reduce((s,e)=>s+(+e.costo||0),0);
+  C.innerHTML=`
+   <div class="filters"><div class="field"><label>Lote</label><select class="input" onchange="ui.ganSanLote=this.value;renderGanSan()">${ganLoteOpts(ui.ganSanLote,'Todos')}</select></div></div>
+   <div class="grid kpis gan-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="card kpi lead"><div class="lab">Aplicaciones ${y}</div><div class="val tnum">${delAno.length}</div><div class="meta">${trat.size} animales tratados</div></div>
+     <div class="card kpi"><div class="lab">Vencidas</div><div class="val tnum" style="color:${venc?'var(--red)':'inherit'}">${venc}</div></div>
+     <div class="card kpi"><div class="lab">Próximos 30 días</div><div class="val tnum">${p30}</div></div>
+     <div class="card kpi"><div class="lab">En retiro hoy</div><div class="val tnum">${enRet}</div><div class="meta">no vender para consumo</div></div>
+     <div class="card kpi"><div class="lab">Costo ${y}</div><div class="val tnum" style="font-size:19px">${fmt(costo)}</div></div>
+   </div>
+   <div class="sec-title">${ic('calendar')}Próximas aplicaciones<span class="ln"></span></div>
+   <div class="card" style="margin-bottom:18px"><div class="tablewrap" style="border:none"><table><thead><tr><th>Producto</th><th class="gan-sm-hide">Tipo</th><th>Animales</th><th>Fecha</th><th class="r">Estado</th><th></th></tr></thead><tbody>
+    ${prox.length?prox.map(e=>{const d=ganDiasEntre(hoy,e.prox);return `<tr><td><b>${esc(e.prod)}</b></td><td class="gan-sm-hide">${esc(e.cat)}</td><td>${(e.as||[]).length} · <span style="color:var(--muted)">${ganLotesDe(e.as||[])}</span></td><td class="tnum">${fmtFecha(e.prox)}</td>
+      <td class="r tnum" style="color:${d<0?'var(--red)':d<=30?'var(--amber)':'inherit'}">${d<0?'vencida hace '+(-d)+' d':d===0?'hoy':'en '+d+' d'}</td>
+      <td class="r" style="white-space:nowrap"><button class="btn sm" onclick="ganSanModal({rep:${e.id}})">Registrar</button> <button class="iconbtn" title="Ya no se aplicará" onclick="ganSanListo(${e.id})">${ic('x')}</button></td></tr>`;}).join(''):'<tr><td colspan="6" style="padding:16px;color:var(--muted)">Cuando registres una aplicación con fecha de refuerzo, aparecerá aquí.</td></tr>'}
+   </tbody></table></div></div>
+   <div class="sec-title">${gic('syringe')}Historial<span class="ln"></span></div>
+   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>Fecha</th><th>Producto</th><th class="gan-sm-hide">Tipo</th><th class="gan-sm-hide">Dosis</th><th>Animales</th><th class="gan-sm-hide">Retiro</th><th class="r gan-sm-hide">Costo</th><th></th></tr></thead><tbody>
+    ${evs.length?evs.slice(0,200).map(e=>`<tr><td class="tnum">${fmtFecha(e.f)}</td><td><b>${esc(e.prod)}</b>${e.nota?`<div style="color:var(--muted);font-size:12px">${esc(e.nota)}</div>`:''}</td><td class="gan-sm-hide">${esc(e.cat)}</td><td class="gan-sm-hide">${esc(e.dosis||'—')}</td>
+      <td>${(e.as||[]).length} · <span style="color:var(--muted)">${ganLotesDe(e.as||[])}</span></td><td class="gan-sm-hide">${+e.retiro?e.retiro+' d':'—'}</td><td class="r tnum gan-sm-hide">${+e.costo?fmt(e.costo):'—'}</td>
+      <td class="r"><button class="iconbtn" title="Eliminar" onclick="ganSanDel(${e.id})">${ic('trash')}</button></td></tr>`).join(''):'<tr><td colspan="8" style="padding:16px;color:var(--muted)">Sin aplicaciones registradas.</td></tr>'}
+   </tbody></table></div></div>`;
+}
+function ganSanModal(o){
+  o=o||{};const rep=o.rep?GAN.eventos.find(e=>e.id===o.rep):null;
+  const ids=o.ids||(rep?(rep.as||[]).filter(id=>(ganById(id)||{}).estado==='A'):[]);
+  const prods=[...new Set(GAN.eventos.filter(e=>e.t==='san').map(e=>e.prod).filter(Boolean))].sort();
+  const intv=rep&&rep.prox?ganDiasEntre(rep.f,rep.prox):'';
+  const body=`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gs_f" value="${ganHoy()}"></div>
+     <div class="field"><label>Tipo</label><select class="input" id="gs_cat">${GAN_SAN_TIPOS.map(t=>`<option ${rep&&rep.cat===t?'selected':''}>${t}</option>`).join('')}</select></div>
+     <div class="field"><label>Producto</label><input class="input" id="gs_prod" list="gs_pl" value="${rep?esc(rep.prod):''}" placeholder="Ej.: Aftosa, Ivermectina"><datalist id="gs_pl">${prods.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div>
+     <div class="field"><label>Dosis</label><input class="input" id="gs_dosis" value="${rep?esc(rep.dosis||''):''}" placeholder="Ej.: 5 ml"></div>
+     <div class="field"><label>Repetir en (días)</label><input class="input tnum" type="number" min="0" id="gs_int" value="${intv||''}" placeholder="Sin refuerzo"></div>
+     <div class="field"><label>Retiro (días)</label><input class="input tnum" type="number" min="0" id="gs_ret" value="${rep&&rep.retiro?rep.retiro:''}" placeholder="0"></div>
+     <div class="field"><label>Costo total</label><input class="input tnum money" id="gs_costo" inputmode="numeric" placeholder="Opcional"></div>
+     <div class="field"><label>Nota</label><input class="input" id="gs_nota" placeholder="Opcional"></div>
+   </div>
+   <div class="sec-title" style="margin-top:16px">Animales<span class="ln"></span></div>
+   ${ganPickHTML('gs',{ids})}`;
+  showModal(rep?'Registrar '+esc(rep.prod):'Registrar aplicación',body,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar',cls:'btn primary',fn:async()=>{
+    const f=document.getElementById('gs_f').value||ganHoy();const prod=document.getElementById('gs_prod').value.trim();if(!prod){toast('Escribe el producto');return;}
+    const {ids,bad}=ganPickRead('gs');if(!ids.length){toast('Elige los animales');return;}
+    const int=+document.getElementById('gs_int').value||0;const c=document.getElementById('gs_costo');
+    const ev={id:ganNewId(),t:'san',as:ids,f,cat:document.getElementById('gs_cat').value,prod,dosis:document.getElementById('gs_dosis').value.trim(),retiro:+document.getElementById('gs_ret').value||0,costo:+(c.dataset.raw||String(c.value).replace(/[^\d]/g,''))||0,nota:document.getElementById('gs_nota').value.trim()};
+    if(int>0)ev.prox=ganAddDias(f,int);
+    GAN.eventos.push(ev);await ganSave();closeModal();ui.ganSel.clear();render();toast(`${prod}: ${ids.length} animal(es)`+(bad.length?` · ${bad.length} código(s) no encontrados`:''));}}]);
+  ganPickUpd('gs');
+}
+function ganSanListo(id){const e=GAN.eventos.find(x=>x.id===id);if(!e)return;confirmModal('Quitar de próximas',`<b>${esc(e.prod)}</b> ya no aparecerá en próximas aplicaciones.`,async()=>{e.listo=1;await ganSave();closeModal();render();});}
+function ganSanDel(id){const e=GAN.eventos.find(x=>x.id===id);if(!e)return;confirmModal('Eliminar aplicación',`Se eliminará <b>${esc(e.prod)}</b> del ${fmtFecha(e.f)} (${(e.as||[]).length} animales).`,async()=>{GAN.eventos=GAN.eventos.filter(x=>x.id!==id);await ganSave();closeModal();render();toast('Aplicación eliminada');});}
+
+/* ===================== PESAJES, VENTAS Y COSTOS ===================== */
+function renderGanPes(){
+  ganUi();
+  const C=document.getElementById('content');
+  if(!GAN.animales.length){document.getElementById('topctl').innerHTML='';C.innerHTML=ganEmpty();return;}
+  const tabs=[['pesos','Pesajes'],['salidas','Ventas y salidas'],['costos','Costos']];
+  C.innerHTML=`<div class="seg" style="margin-bottom:16px">${tabs.map(([k,l])=>`<button class="seg-btn ${ui.ganPesTab===k?'on':''}" onclick="ui.ganPesTab='${k}';renderGanPes()">${l}</button>`).join('')}</div><div id="ganPesBody"></div>`;
+  ({pesos:ganRenderPesos,salidas:ganRenderSalidas,costos:ganRenderCostos}[ui.ganPesTab]||ganRenderPesos)();
+}
+function ganRenderPesos(){
+  document.getElementById('topctl').innerHTML=`<button class="btn primary" onclick="ganPesajeLote()">${gic('scale')}Pesaje por lote</button>`;
+  const act=ganActivos().filter(a=>!ui.ganPesLote||a.lote===ui.ganPesLote);
+  const rows=act.map(a=>({a,p:ganPesos(a.id)})).filter(x=>x.p.length).sort((x,y)=>ganCmpCod(x.a,y.a));
+  const hace90=ganAddDias(ganHoy(),-90);const rec=rows.filter(x=>x.p[x.p.length-1].f>=hace90);
+  const prom=rec.length?rec.reduce((s,x)=>s+x.p[x.p.length-1].kg,0)/rec.length:0;
+  const gd=rows.map(x=>ganGDP(x.a.id)).filter(v=>v!=null);const gdp=gd.length?gd.reduce((s,v)=>s+v,0)/gd.length:null;
+  document.getElementById('ganPesBody').innerHTML=`
+   <div class="filters"><div class="field"><label>Lote</label><select class="input" onchange="ui.ganPesLote=this.value;ganRenderPesos()">${ganLoteOpts(ui.ganPesLote,'Todos')}</select></div></div>
+   <div class="grid kpis gan-kpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+     <div class="card kpi lead"><div class="lab">Pesados (90 días)</div><div class="val tnum">${rec.length}</div><div class="meta">de ${act.length} animales</div></div>
+     <div class="card kpi"><div class="lab">Peso promedio</div><div class="val tnum">${rec.length?ganNum(prom)+' kg':'—'}</div></div>
+     <div class="card kpi"><div class="lab">Ganancia diaria prom.</div><div class="val tnum">${gdp!=null?Math.round(gdp)+' g':'—'}</div><div class="meta">entre los dos últimos pesajes</div></div>
+   </div>
+   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>Código</th><th>Lote</th><th class="gan-sm-hide">Edad</th><th class="r">Último peso</th><th class="gan-sm-hide">Fecha</th><th class="r gan-sm-hide">Anterior</th><th class="r">g/día</th></tr></thead><tbody>
+    ${rows.length?rows.map(({a,p})=>{const u=p[p.length-1],v=p.length>1?p[p.length-2]:null;const g=ganGDP(a.id);return `<tr class="gan-row" onclick="ganFicha(${a.id})"><td><b>${esc(a.cod)}</b></td><td>${esc(a.lote||'—')}</td><td class="gan-sm-hide tnum">${ganEdadTxt(a.nac)}</td><td class="r tnum"><b>${ganNum(u.kg)} kg</b></td><td class="gan-sm-hide tnum">${fmtFecha(u.f)}</td><td class="r tnum gan-sm-hide">${v?ganNum(v.kg)+' kg':'—'}</td><td class="r tnum" style="color:${g!=null&&g<0?'var(--red)':'inherit'}">${g!=null?Math.round(g):'—'}</td></tr>`;}).join(''):'<tr><td colspan="7" style="padding:16px;color:var(--muted)">Aún no hay pesajes. Usa “Pesaje por lote” para registrar todo el lote de una vez.</td></tr>'}
+   </tbody></table></div></div>`;
+}
+function ganPesoUno(id){
+  const a=ganById(id);if(!a)return;const u=ganUltPeso(id);
+  showModal('Pesar '+esc(a.cod),`<div class="form-grid" style="grid-template-columns:1fr 1fr"><div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gw_f" value="${ganHoy()}"></div><div class="field"><label>Peso (kg)</label><input class="input tnum" type="number" min="0" step="0.1" inputmode="decimal" id="gw_kg" placeholder="${u?ganNum(u.kg):'0'}"></div></div>${u?`<p style="color:var(--muted);margin-top:10px">Último: ${ganNum(u.kg)} kg el ${fmtFecha(u.f)}</p>`:''}`,
+   [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar',cls:'btn primary',fn:async()=>{const kg=+document.getElementById('gw_kg').value||0;if(kg<=0){toast('Escribe el peso');return;}GAN.eventos.push({id:ganNewId(),t:'peso',a:id,f:document.getElementById('gw_f').value||ganHoy(),kg});await ganSave();closeModal();render();toast('Peso registrado');}}]);
+  setTimeout(()=>{const e=document.getElementById('gw_kg');if(e)e.focus();},80);
+}
+function ganPesajeLote(){
+  const l0=ui.ganPesLote||ganLotes()[0]||'';
+  showModal('Pesaje por lote',`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="field"><label>Lote</label><select class="input" id="gpl_l" onchange="ganPesajeRows()">${ganLoteOpts(l0)}</select></div>
+     <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gpl_f" value="${ganHoy()}" onchange="ganPesajeRows(true)"></div></div>
+     <p style="color:var(--muted);margin:10px 0">Escribe el peso y pulsa Enter para pasar al siguiente. Los que dejes vacíos no se registran.</p><div id="gpl_rows"></div>`,
+   [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar pesajes',cls:'btn primary',fn:async()=>{
+     const f=document.getElementById('gpl_f').value||ganHoy();let n=0;
+     document.querySelectorAll('#gpl_rows input[data-id]').forEach(i=>{const kg=+String(i.value).replace(',','.')||0;if(kg>0){GAN.eventos.push({id:ganNewId(),t:'peso',a:+i.dataset.id,f,kg});n++;}});
+     if(!n){toast('Escribe al menos un peso');return;}await ganSave();closeModal();render();toast(n+' pesaje(s) registrado(s)');}}]);
+  ganPesajeRows();
+}
+function ganPesajeRows(keep){
+  const box=document.getElementById('gpl_rows');const prev={};if(keep)box.querySelectorAll('input[data-id]').forEach(i=>prev[i.dataset.id]=i.value);
+  const l=document.getElementById('gpl_l').value;const as=ganActivos().filter(a=>a.lote===l).sort(ganCmpCod);
+  box.innerHTML=as.length?`<div class="tablewrap"><table><thead><tr><th>Código</th><th class="gan-sm-hide">Edad</th><th class="r">Anterior</th><th>Peso hoy (kg)</th><th class="r">g/día</th></tr></thead><tbody>${as.map(a=>{const u=ganUltPeso(a.id);return `<tr><td><b>${esc(a.cod)}</b> <span style="color:var(--muted)">${a.sexo||''}</span></td><td class="gan-sm-hide tnum">${ganEdadTxt(a.nac)}</td><td class="r tnum">${u?ganNum(u.kg):'—'}</td>
+    <td><input class="input tnum" style="width:100px" inputmode="decimal" data-id="${a.id}" data-prev="${u?u.kg:''}" data-pf="${u?u.f:''}" value="${esc(prev[a.id]||'')}" oninput="ganPesGdp(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();const all=[...document.querySelectorAll('#gpl_rows input[data-id]')];const n=all[all.indexOf(this)+1];if(n)n.focus();}"></td><td class="r tnum gpl-g">—</td></tr>`;}).join('')}</tbody></table></div>`:'<p style="color:var(--muted)">Este lote no tiene animales.</p>';
+  box.querySelectorAll('input[data-id]').forEach(i=>{if(i.value)ganPesGdp(i);});
+}
+function ganPesGdp(i){const kg=+String(i.value).replace(',','.')||0;const p=+i.dataset.prev||0;const out=i.closest('tr').querySelector('.gpl-g');const f=document.getElementById('gpl_f').value||ganHoy();const d=i.dataset.pf?ganDiasEntre(i.dataset.pf,f):0;out.textContent=kg&&p&&d>0?Math.round((kg-p)/d*1000):'—';}
+
+function ganRenderSalidas(){
+  document.getElementById('topctl').innerHTML=`<button class="btn" onclick="ganSalidaModal('M',[])">Registrar muerte</button><button class="btn" onclick="ganEntradaModal()">Compra / entrada</button><button class="btn primary" onclick="ganSalidaModal('V',[])">${gic('out')}Registrar venta</button>`;
+  const evs=GAN.eventos.filter(e=>e.t==='sal'||e.t==='ent').sort((a,b)=>b.f.localeCompare(a.f)||b.id-a.id);
+  const y=String(new Date().getFullYear());const vy=evs.filter(e=>e.t==='sal'&&e.tipo==='V'&&e.f.startsWith(y));
+  const cab=vy.reduce((s,e)=>s+(e.as||[]).length,0),val=vy.reduce((s,e)=>s+(+e.total||0),0),kg=vy.reduce((s,e)=>s+(+e.kg||0),0);
+  const muertes=evs.filter(e=>e.t==='sal'&&e.tipo==='M'&&e.f.startsWith(y)).reduce((s,e)=>s+(e.as||[]).length,0);
+  const tipoTxt=e=>e.t==='ent'?'<span class="chip i">Entrada</span>':e.tipo==='M'?'<span class="chip e">Muerte</span>':e.tipo==='O'?'<span class="chip pay">Salida</span>':'<span class="chip pend">Venta</span>';
+  document.getElementById('ganPesBody').innerHTML=`
+   <div class="grid kpis gan-kpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+     <div class="card kpi lead"><div class="lab">Vendidos ${y}</div><div class="val tnum">${cab}</div><div class="meta">${kg?ganNum(kg)+' kg':''}</div></div>
+     <div class="card kpi"><div class="lab">Valor vendido ${y}</div><div class="val tnum" style="font-size:19px">${fmt(val)}</div><div class="meta">${kg&&val?fmt(val/kg)+' por kg':'&nbsp;'}</div></div>
+     <div class="card kpi"><div class="lab">Muertes ${y}</div><div class="val tnum">${muertes}</div></div>
+   </div>
+   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Animales</th><th class="gan-sm-hide">Comprador / vendedor</th><th class="r gan-sm-hide">Kg</th><th class="r">Valor</th><th></th></tr></thead><tbody>
+    ${evs.length?evs.map(e=>`<tr><td class="tnum">${fmtFecha(e.f)}</td><td>${tipoTxt(e)}</td><td><b>${(e.as||[]).length}</b> <span style="color:var(--muted)">${(e.as||[]).slice(0,8).map(id=>esc((ganById(id)||{}).cod||'?')).join(', ')}${(e.as||[]).length>8?'…':''}</span>${e.causa?`<div style="color:var(--muted);font-size:12px">${esc(e.causa)}</div>`:''}</td>
+      <td class="gan-sm-hide">${esc(e.quien||'—')}</td><td class="r tnum gan-sm-hide">${+e.kg?ganNum(e.kg):'—'}</td><td class="r tnum">${+e.total?fmt(e.total):'—'}${e.mov&&MOVS.some(m=>m.id===e.mov)?'<div style="font-size:11px;color:var(--green-bright)">en Movimientos</div>':''}</td>
+      <td class="r"><button class="iconbtn" title="Eliminar" onclick="ganMovDel(${e.id})">${ic('trash')}</button></td></tr>`).join(''):'<tr><td colspan="7" style="padding:16px;color:var(--muted)">Sin ventas, muertes ni compras registradas.</td></tr>'}
+   </tbody></table></div></div>`;
+}
+function ganFincaDef(){const fs=(GAN.cfg.fincas||[]).filter(f=>CFG.fincas.includes(f));return fs[0]||CFG.fincas.find(f=>/ganad/i.test(f))||CFG.fincas[0]||'';}
+function ganSalidaModal(tipo,ids){
+  ids=(ids||[]).filter(id=>{const a=ganById(id);return a&&a.estado==='A';});const V=tipo==='V';
+  const cats=CFG.catIngresos||[];const catDef=cats.find(c=>/ganad/i.test(c))||cats[0]||'';
+  const body=`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gv_f" value="${ganHoy()}"></div>
+     ${V?`<div class="field"><label>Comprador</label><input class="input" id="gv_q" list="gv_ql" placeholder="Opcional"><datalist id="gv_ql">${(CFG.clientes||[]).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+     <div class="field"><label>Peso total (kg)</label><input class="input tnum" type="number" min="0" step="0.1" id="gv_kg" oninput="ganVentaTot()" placeholder="Opcional"></div>
+     <div class="field"><label>Precio</label><select class="input" id="gv_pm" onchange="ganVentaTot()"><option value="kg">Por kilo</option><option value="tot">Valor total</option><option value="cab">Por cabeza</option></select></div>
+     <div class="field"><label>Valor</label><input class="input tnum money" id="gv_val" inputmode="numeric" oninput="ganVentaTot()" placeholder="0"></div>`
+     :`<div class="field" style="grid-column:span 2"><label>Causa</label><input class="input" id="gv_causa" placeholder="Ej.: rayo, enfermedad, parto"></div>`}
+   </div>
+   <div class="sec-title" style="margin-top:16px">Animales<span class="ln"></span></div>
+   ${ganPickHTML('gv',{ids,modo:'cod'})}
+   ${V?`<div id="gv_tot" class="gan-pick-n" style="margin-top:10px"></div>
+   <div class="card panel" style="margin-top:14px;padding:14px"><label class="gan-sw"><input type="checkbox" id="gv_mov" checked onchange="document.getElementById('gv_movx').style.display=this.checked?'':'none'"><span>Registrar el ingreso en Movimientos</span></label>
+     <div id="gv_movx" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:10px">
+       <div class="field"><label>Finca</label><select class="input" id="gv_fi">${CFG.fincas.map(f=>`<option ${f===ganFincaDef()?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+       <div class="field"><label>Categoría</label><select class="input" id="gv_cat">${cats.map(c=>`<option ${c===catDef?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+       <div class="field"><label>Estado</label><select class="input" id="gv_est"><option value="P">Recibido</option><option value="X">Pendiente por cobrar</option></select></div>
+     </div></div>`:''}`;
+  showModal(V?'Registrar venta':'Registrar muerte',body,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:V?'Registrar venta':'Registrar',cls:'btn primary',fn:async()=>{
+    const f=document.getElementById('gv_f').value||ganHoy();const {ids,bad}=ganPickRead('gv');if(!ids.length){toast('Elige los animales');return;}
+    if(bad.length){toast('No encontré: '+bad.join(', '));return;}
+    const ev={id:ganNewId(),t:'sal',tipo,as:ids,f};
+    if(V){const t=ganVentaTot();ev.quien=document.getElementById('gv_q').value.trim();ev.kg=+document.getElementById('gv_kg').value||0;ev.total=t;
+      if(document.getElementById('gv_mov').checked&&t>0){const est=document.getElementById('gv_est').value;const n=ids.length;
+        const mid=seq++;MOVS.push({id:mid,f,fi:document.getElementById('gv_fi').value,t:'I',c:document.getElementById('gv_cat').value,cl:ev.quien,d:`Venta de ${n} animal${n===1?'':'es'}: ${ids.map(id=>ganById(id).cod).join(', ')}`+(ev.kg?` · ${ganNum(ev.kg)} kg`:''),u:ev.kg?'KG':'CABEZA',q:ev.kg||n,pu:Math.round(t/(ev.kg||n)),tot:Math.round(t),e:est,ab:0,fa:'',co:'',gan:ev.id});
+        ev.mov=mid;await persistMovs();}}
+    else ev.causa=document.getElementById('gv_causa').value.trim();
+    ids.forEach(id=>{const a=ganById(id);a.estado=V?'V':'M';a.fsal=f;ui.ganSel.delete(id);});
+    GAN.eventos.push(ev);await ganSave();closeModal();render();toast(V?`Venta registrada: ${ids.length} animal(es)`+(ev.mov?' · ingreso en Movimientos':''):'Muerte registrada');}}]);
+  if(V){const r=document.getElementById('gv_res');if(r)r.dataset.retiro='1';const ta=document.getElementById('gv_cods');if(ta)ta.addEventListener('input',ganVentaTot);}
+  ganPickUpd('gv');if(V)ganVentaTot();
+}
+function ganVentaTot(){
+  const el=document.getElementById('gv_tot');const vEl=document.getElementById('gv_val');if(!vEl)return 0;
+  const v=+(vEl.dataset.raw||String(vEl.value).replace(/[^\d]/g,''))||0;const kg=+document.getElementById('gv_kg').value||0;const pm=document.getElementById('gv_pm').value;const n=ganPickRead('gv').ids.length;
+  const t=pm==='kg'?v*kg:pm==='cab'?v*n:v;
+  if(el)el.innerHTML=t?`Total de la venta: <b>${fmt(t)}</b>${kg&&n?` · ${ganNum(kg/n)} kg promedio`:''}${pm==='kg'&&!kg?' · escribe el peso total':''}`:(pm==='kg'&&!kg?'Escribe el peso total para calcular el valor':'');
+  return t;
+}
+function ganEntradaModal(){
+  const cats=CFG.catEgresos||[];const catDef=cats.find(c=>/compra.*ganad|ganad.*compra/i.test(c))||'__nueva';
+  const lotes=ganLotes();
+  const fila=()=>`<div class="gan-ent-row"><input class="input" placeholder="Código" data-k="cod"><select class="input" data-k="sexo"><option value="">Género</option><option value="H">Hembra</option><option value="M">Macho</option></select><input class="input tnum" type="date" data-k="nac" title="Nacimiento"><input class="input tnum" placeholder="Chip (opc.)" data-k="chip"></div>`;
+  ui._ganEntFila=fila;
+  const body=`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="ge_f" value="${ganHoy()}"></div>
+     <div class="field"><label>Vendedor / origen</label><input class="input" id="ge_q" placeholder="Opcional"></div>
+     <div class="field"><label>Lote</label><input class="input" id="ge_l" list="ge_ll" value="${esc(lotes[0]||'')}"><datalist id="ge_ll">${lotes.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+     <div class="field"><label>Valor total</label><input class="input tnum money" id="ge_val" inputmode="numeric" placeholder="Opcional"></div>
+   </div>
+   <div class="sec-title" style="margin-top:16px">Animales que entran<span class="ln"></span></div>
+   <div id="ge_rows">${fila()}${fila()}</div><button class="btn sm" style="margin-top:8px" onclick="document.getElementById('ge_rows').insertAdjacentHTML('beforeend',ui._ganEntFila())">${ic('plus')}Otra fila</button>
+   <div class="card panel" style="margin-top:14px;padding:14px"><label class="gan-sw"><input type="checkbox" id="ge_mov" checked><span>Registrar el pago en Movimientos</span></label>
+     <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:10px">
+      <div class="field"><label>Finca</label><select class="input" id="ge_fi">${CFG.fincas.map(f=>`<option ${f===ganFincaDef()?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+      <div class="field"><label>Categoría</label><select class="input" id="ge_cat">${cats.map(c=>`<option ${c===catDef?'selected':''}>${esc(c)}</option>`).join('')}<option value="__nueva" ${catDef==='__nueva'?'selected':''}>Compra de ganado (nueva)</option></select></div>
+      <div class="field"><label>Estado</label><select class="input" id="ge_est"><option value="P">Pagado</option><option value="X">Pendiente por pagar</option></select></div></div></div>`;
+  showModal('Compra / entrada de animales',body,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Registrar entrada',cls:'btn primary',fn:async()=>{
+    const f=document.getElementById('ge_f').value||ganHoy();const lote=document.getElementById('ge_l').value.trim();const quien=document.getElementById('ge_q').value.trim();
+    const nuevos=[];let err='';
+    document.querySelectorAll('#ge_rows .gan-ent-row').forEach(r=>{const g=k=>r.querySelector(`[data-k="${k}"]`).value.trim();const cod=g('cod');if(!cod)return;
+      if(!g('sexo')){err='Elige el género de '+cod;return;}const dup=ganCodDup(cod,g('chip'),null)||(nuevos.some(n=>n.cod.toLowerCase()===cod.toLowerCase())?'Código repetido: '+cod:'');if(dup){err=dup;return;}
+      nuevos.push({id:ganNewId(),cod,chip:g('chip').replace(/\s/g,''),nac:g('nac'),sexo:g('sexo'),lote,raza:'',madre:null,padre:'',notas:'',origen:'Comprado',estado:'A'});});
+    if(err){toast(err);return;}if(!nuevos.length){toast('Escribe al menos un código');return;}
+    const vEl=document.getElementById('ge_val');const val=+(vEl.dataset.raw||String(vEl.value).replace(/[^\d]/g,''))||0;
+    const ev={id:ganNewId(),t:'ent',as:nuevos.map(a=>a.id),f,quien,total:val};
+    if(val>0&&document.getElementById('ge_mov').checked){let cat=document.getElementById('ge_cat').value;if(cat==='__nueva'){cat='Compra de ganado';if(!CFG.catEgresos.includes(cat)){CFG.catEgresos.push(cat);await persistCfg();}}
+      const n=nuevos.length;const mid=seq++;MOVS.push({id:mid,f,fi:document.getElementById('ge_fi').value,t:'E',c:cat,d:`Compra de ${n} animal${n===1?'':'es'}: ${nuevos.map(a=>a.cod).join(', ')}`,u:'CABEZA',q:n,pu:Math.round(val/n),tot:Math.round(val),e:document.getElementById('ge_est').value,ab:0,fa:'',co:quien,gan:ev.id});ev.mov=mid;await persistMovs();}
+    GAN.animales.push(...nuevos);if(lote&&!GAN.lotes.includes(lote))GAN.lotes.push(lote);GAN.eventos.push(ev);await ganSave();closeModal();render();toast(nuevos.length+' animal(es) agregado(s)');}}]);
+}
+function ganMovDel(id){
+  const e=GAN.eventos.find(x=>x.id===id);if(!e)return;const mov=e.mov&&MOVS.find(m=>m.id===e.mov);const n=(e.as||[]).length;
+  const msg=e.t==='ent'?`Se eliminará la entrada del ${fmtFecha(e.f)} y los ${n} animal(es) que entraron con ella (solo los que no tengan otros registros).`:`Se eliminará el registro del ${fmtFecha(e.f)} y los ${n} animal(es) vuelven a quedar en la finca.`;
+  confirmModal('Eliminar registro',msg+(mov?'<br><br>También se borrará el movimiento contable asociado.':''),async()=>{
+    if(e.t==='sal')(e.as||[]).forEach(aid=>{const a=ganById(aid);if(a&&a.estado!=='A'&&a.fsal===e.f){a.estado='A';delete a.fsal;}});
+    if(e.t==='ent'){const quitar=new Set((e.as||[]).filter(aid=>!GAN.eventos.some(x=>x.id!==e.id&&(x.a===aid||(x.as||[]).includes(aid)))));GAN.animales=GAN.animales.filter(a=>!quitar.has(a.id));}
+    GAN.eventos=GAN.eventos.filter(x=>x.id!==id);
+    if(mov){MOVS=MOVS.filter(m=>m.id!==mov.id);await persistMovs();}
+    await ganSave();closeModal();render();toast('Registro eliminado');});
+}
+function ganRenderCostos(){
+  document.getElementById('topctl').innerHTML='';
+  const fs=(GAN.cfg.fincas||[]).filter(f=>CFG.fincas.includes(f));
+  const years=[...new Set(MOVS.map(m=>(m.f||'').slice(0,4)).filter(Boolean))].sort().reverse();const y=ui.ganCosYear;
+  if(!years.includes(y))years.unshift(y);
+  const ms=MOVS.filter(m=>fs.includes(m.fi)&&(m.f||'').startsWith(y));
+  const ing=ms.filter(m=>m.t==='I').reduce((s,m)=>s+(+m.tot||0),0),egr=ms.filter(m=>m.t==='E').reduce((s,m)=>s+(+m.tot||0),0);
+  const cats={};ms.filter(m=>m.t==='E').forEach(m=>{cats[m.c||'Otros']=(cats[m.c||'Otros']||0)+(+m.tot||0);});const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const nowY=String(new Date().getFullYear());const meses=y===nowY?new Date().getMonth()+1:12;
+  const cab=ganActivos().length;const cpc=cab&&meses?egr/meses/cab:0;
+  document.getElementById('ganPesBody').innerHTML=`
+   <div class="filters">
+     <div class="field"><label>Año</label><select class="input" onchange="ui.ganCosYear=this.value;ganRenderCostos()">${years.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></div>
+     <div class="field" style="flex:3 1 300px"><label>Fincas de ganadería (sus movimientos cuentan aquí)</label><div class="gan-lotechk">${CFG.fincas.map(f=>`<label><input type="checkbox" ${fs.includes(f)?'checked':''} onchange="ganCosFinca(${esc(JSON.stringify(f))},this.checked)"><span>${esc(f)}</span></label>`).join('')}</div></div>
+   </div>
+   ${fs.length?`<div class="grid kpis gan-kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+     <div class="card kpi lead"><div class="lab">Utilidad ${y}</div><div class="val tnum">${fmt(ing-egr)}</div></div>
+     <div class="card kpi"><div class="lab">Ingresos</div><div class="val tnum pos" style="font-size:19px">${fmt(ing)}</div></div>
+     <div class="card kpi"><div class="lab">Egresos</div><div class="val tnum neg" style="font-size:19px">${fmt(egr)}</div></div>
+     <div class="card kpi"><div class="lab">Costo por cabeza al mes</div><div class="val tnum" style="font-size:19px">${cab?fmt(cpc):'—'}</div><div class="meta">${cab} animales · ${meses} mes(es)</div></div>
+   </div>
+   <div class="sec-title">${ic('pie')}Egresos por categoría<span class="ln"></span></div>
+   <div class="card panel">${cl.length?cl.map(([c,v])=>`<div class="gan-bar"><div class="gan-bar-h"><span>${esc(c)}</span><b class="tnum">${fmt(v)}</b></div><div class="catbar-track"><div class="catbar-fill" style="background:var(--red);width:${Math.max(2,v/cl[0][1]*100)}%"></div></div></div>`).join(''):'<p style="color:var(--muted)">Sin egresos en este año.</p>'}</div>
+   <div class="note" style="margin-top:12px">Los valores vienen de la sección Movimientos de las fincas marcadas. El costo por cabeza usa el inventario actual.</div>`
+   :`<div class="card"><div class="empty"><b>Marca la finca de ganadería</b>Elige arriba qué finca(s) de la contabilidad corresponden al ganado para ver ingresos, egresos y costo por cabeza.</div></div>`}`;
+}
+async function ganCosFinca(f,on){const s=new Set(GAN.cfg.fincas||[]);if(on)s.add(f);else s.delete(f);GAN.cfg.fincas=[...s];await ganSave();ganRenderCostos();}
+
 
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing');const pa=document.getElementById('printArea');if(pa){pa.innerHTML='';if(pa._t){document.title=pa._t;pa._t=null;}}});
 document.addEventListener('input',e=>{
