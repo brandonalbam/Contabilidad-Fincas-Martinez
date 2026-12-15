@@ -1076,6 +1076,12 @@ img{max-width:100%}
 .gan-ct-list{padding:0;overflow:hidden}
 .gan-ct-row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .gan-ct-row:last-child{border-bottom:0}
+.gan-ct-row{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background .15s}
+.gan-ct-hint{display:none;flex-shrink:0;font-size:12px;font-weight:700;color:var(--amber)}
+.gan-ct-row.arm{background:var(--amber-soft);box-shadow:inset 4px 0 0 var(--amber)}
+.gan-ct-row.arm .gan-ct-hint{display:inline}
+.gan-ct-row.arm .gan-ct-tag{display:none}
+.gan-ct-row.arm .gan-ct-ck{border-color:var(--amber)}
 .gan-ct-row b{font-size:16px;min-width:60px}
 .gan-ct-det{font-size:12.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gan-ct-ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:13px}
@@ -9580,6 +9586,15 @@ async function ganConteoMover(id,lote){
   if(C&&ui.view==='gan'&&ui.ganTab==='conteo')ganRenderConteo();else render();
   toast('Animal '+a.cod+' → '+lote);
 }
+/* marcar o quitar a mano exige dos toques seguidos en el mismo animal, para evitar marcaciones sin querer */
+const GAN_CT_TAP_MS=1600;let ganCtArm=null;
+function ganCtDesarmar(){if(ganCtArm){clearTimeout(ganCtArm.to);ganCtArm=null;}document.querySelectorAll('.gan-ct-row.arm').forEach(r=>r.classList.remove('arm'));}
+function ganConteoTap(id,el){
+  const now=Date.now();
+  if(ganCtArm&&ganCtArm.id===id&&now-ganCtArm.t<GAN_CT_TAP_MS){ganCtDesarmar();ganConteoToggle(id);return;}
+  ganCtDesarmar();if(el)el.classList.add('arm');
+  ganCtArm={id,t:now,to:setTimeout(ganCtDesarmar,GAN_CT_TAP_MS)};
+}
 function ganConteoToggle(id){
   const C=GAN_CONT;if(!C)return;const a=ganById(id);if(!a)return;
   if(C.ok[id]){delete C.ok[id];delete C.man[id];ganTandaQuitar(C,'a'+id);C.last={t:'dup',id,txt:'Quitaste la verificación del '+a.cod};}
@@ -9595,7 +9610,7 @@ function ganRenderConteo(){
   const otros=Object.keys(C.otros).map(Number).map(ganById).filter(Boolean);
   const f=C.filtro||'faltan';const L=C.last;const la=L&&L.id?ganById(L.id):null;
   const det=a=>esc([ganEdadTxt(a.nac),a.sexo==='H'?'Hembra':a.sexo==='M'?'Macho':'',a.raza].filter(x=>x&&x!=='—').join(' · '));
-  const fila=a=>{const v=!!C.ok[a.id];return `<button type="button" class="gan-ct-row ${v?'ok':''}" onclick="ganConteoToggle(${a.id})"><span class="gan-ct-ck">${v?gic('check'):''}</span><b class="tnum">${esc(a.cod)}</b><span class="gan-ct-det">${det(a)}</span>${v&&C.man[a.id]?'<span class="gan-ct-tag">a mano</span>':''}</button>`;};
+  const fila=a=>{const v=!!C.ok[a.id];const arm=ganCtArm&&ganCtArm.id===a.id;return `<button type="button" class="gan-ct-row ${v?'ok':''} ${arm?'arm':''}" data-id="${a.id}" onclick="ganConteoTap(${a.id},this)"><span class="gan-ct-ck">${v?gic('check'):''}</span><b class="tnum">${esc(a.cod)}</b><span class="gan-ct-det">${det(a)}</span>${v&&C.man[a.id]?'<span class="gan-ct-tag">a mano</span>':''}<span class="gan-ct-hint">${v?'Toca otra vez para quitar':'Toca otra vez para marcar'}</span></button>`;};
   const ids=f==='ok'?C.ids.filter(id=>C.ok[id]).sort((x,y)=>C.ok[y]-C.ok[x]):f==='todos'?C.ids:C.ids.filter(id=>!C.ok[id]);
   const lista=f==='otros'?(otros.length?otros.map(a=>`<div class="gan-ct-row"><span class="gan-ct-ck warn">!</span><b class="tnum">${esc(a.cod)}</b><span class="gan-ct-det">${a.estado!=='A'?'Vendido o muerto':esc(a.lote||'Sin lote')} · ${det(a)}</span></div>`).join('')+(otros.some(a=>a.estado==='A')?`<div style="padding:12px"><button class="btn sm" onclick="ganConteoPasar()">${gic('move')}Pasarlos al lote ${esc(C.lote)}</button></div>`:''):'<div class="gan-hb-mas">Ningún animal de otro lote</div>')
     :f==='nuevos'?(C.nuevos.length?C.nuevos.map(ch=>`<button type="button" class="gan-ct-row" onclick="ganChipNuevo('${esc(ch)}')"><span class="gan-ct-ck warn">?</span><b class="tnum">${esc(ch)}</b><span class="gan-ct-det">Toca para registrarlo o asignarlo</span></button>`).join(''):'<div class="gan-hb-mas">Ningún chip desconocido</div>')
