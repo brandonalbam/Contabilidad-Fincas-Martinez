@@ -8840,19 +8840,29 @@ function ganColIdx(ref){const m=String(ref||'').match(/^[A-Z]+/);if(!m)return 0;
 async function ganReadXlsx(buf){
   const z=await ganUnzip(buf);const P=s=>new DOMParser().parseFromString(s,'application/xml');const T=(el,tag)=>[...el.getElementsByTagNameNS('*',tag)];
   const ssx=await z.text('xl/sharedStrings.xml');const ss=ssx?T(P(ssx),'si').map(si=>T(si,'t').map(t=>t.textContent).join('')):[];
-  let sheetPath='xl/worksheets/sheet1.xml';
-  try{const wb=P(await z.text('xl/workbook.xml'));const first=T(wb,'sheet')[0];const rid=first&&(first.getAttribute('r:id')||first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
-    const rels=P(await z.text('xl/_rels/workbook.xml.rels'));const rel=T(rels,'Relationship').find(r=>r.getAttribute('Id')===rid);
-    if(rel){let t=rel.getAttribute('Target').replace(/^\//,'');sheetPath=t.startsWith('xl/')?t:'xl/'+t;}}catch(e){}
-  let sx=await z.text(sheetPath);if(!sx){const nm=z.names.find(n=>/^xl\/worksheets\/.*\.xml$/.test(n));sx=nm?await z.text(nm):null;}
-  if(!sx)throw new Error('nosheet');
-  const rows=[];T(P(sx),'row').forEach(r=>{const row=[];T(r,'c').forEach(c=>{const i=ganColIdx(c.getAttribute('r'));const t=c.getAttribute('t');let v;
-      if(t==='s'){const x=T(c,'v')[0];v=x?ss[+x.textContent]:'';}
-      else if(t==='inlineStr'){v=T(c,'t').map(x=>x.textContent).join('');}
-      else{const x=T(c,'v')[0];v=x?x.textContent:'';if(t!=='str'&&t!=='b'&&v!==''&&!isNaN(+v))v={n:+v,raw:v};}
-      row[i]=v;});rows.push(row);});
-  return rows;
+  /* todas las hojas del libro, en orden: [{name, rows}] */
+  const hojas=[];
+  try{const wb=P(await z.text('xl/workbook.xml'));const rels=P(await z.text('xl/_rels/workbook.xml.rels'));
+    T(wb,'sheet').forEach(sh=>{const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+      const rel=T(rels,'Relationship').find(r=>r.getAttribute('Id')===rid);
+      if(rel){let t=rel.getAttribute('Target').replace(/^\//,'');hojas.push({name:sh.getAttribute('name')||'',path:t.startsWith('xl/')?t:'xl/'+t});}});}catch(e){}
+  if(!hojas.length){const nm=z.names.find(n=>/^xl\/worksheets\/.*\.xml$/.test(n))||'xl/worksheets/sheet1.xml';hojas.push({name:'',path:nm});}
+  const out=[];
+  for(const hj of hojas){
+    const sx=await z.text(hj.path);if(!sx)continue;
+    const rows=[];T(P(sx),'row').forEach(r=>{const row=[];T(r,'c').forEach(c=>{const i=ganColIdx(c.getAttribute('r'));const t=c.getAttribute('t');let v;
+        if(t==='s'){const x=T(c,'v')[0];v=x?ss[+x.textContent]:'';}
+        else if(t==='inlineStr'){v=T(c,'t').map(x=>x.textContent).join('');}
+        else{const x=T(c,'v')[0];v=x?x.textContent:'';if(t!=='str'&&t!=='b'&&v!==''&&!isNaN(+v))v={n:+v,raw:v};}
+        row[i]=v;});rows.push(row);});
+    out.push({name:hj.name,rows});
+  }
+  if(!out.length)throw new Error('nosheet');
+  return out;
 }
+/* género de todo un archivo u hoja cuando no trae columna de género:
+   "Filtros aplicados: Machos, …" (Control Ganadero), nombre de la hoja o del archivo */
+function ganSexoDe(txt){const k=' '+ganKey(txt)+' ';const h=/ (hembras?|vacas?|novillas?) /.test(k),m=/ (machos?|toros?|novillos?) /.test(k);return h&&!m?'H':(m&&!h?'M':'');}
 function ganReadCsv(txt){
   const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());const d=(lines[0]||'').split(';').length>(lines[0]||'').split(',').length?';':',';
   return lines.map(l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}else if(ch==='"')q=true;else if(ch===d){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;});
@@ -8865,15 +8875,21 @@ function ganCellFecha(v){
   const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
   m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return '';
 }
-function ganParseRows(rows){
+function ganParseRows(rows,hint){
   let h=-1,col={};
   for(let i=0;i<Math.min(rows.length,40);i++){const r=rows[i]||[];const ks=r.map(c=>ganKey(ganCellStr(c)));const ci=ks.findIndex(k=>k==='codigo'||k==='cod'||k==='numero'||k==='id animal');
     if(ci>=0){h=i;ks.forEach((k,j)=>{if(k==='codigo'||k==='cod'||k==='numero'||k==='id animal'){if(col.cod==null)col.cod=j;}else if(/chip|rfid|arete elec/.test(k))col.chip=j;else if(/nacimiento|f nac/.test(k))col.nac=j;else if(k==='lote'||/^lote /.test(k)||k==='potrero')col.lote=j;else if(/genero|sexo/.test(k))col.sexo=j;else if(/raza/.test(k))col.raza=j;else if(/madre/.test(k))col.madre=j;else if(/nombre/.test(k))col.nombre=j;});break;}}
   if(h<0)return null;
+  /* sin columna de género: lo toma del encabezado del reporte ("Filtros aplicados") o del nombre de la hoja / archivo */
+  let sexoDef='';
+  if(col.sexo==null){
+    for(let i=0;i<h&&!sexoDef;i++){const txt=(rows[i]||[]).map(ganCellStr).join(' ');if(/filtro/i.test(ganKey(txt)))sexoDef=ganSexoDe(txt);}
+    if(!sexoDef)(hint||[]).some(t=>(sexoDef=ganSexoDe(t)));
+  }
   const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i]||[];const cod=ganCellStr(r[col.cod]);if(!cod)continue;
     const sx=ganKey(ganCellStr(r[col.sexo]));
     out.push({cod,chip:col.chip!=null?ganCellStr(r[col.chip]):'',nac:col.nac!=null?ganCellFecha(r[col.nac]):'',lote:col.lote!=null?ganCellStr(r[col.lote]):'',
-      sexo:/^(h|f)/.test(sx)?'H':(/^m/.test(sx)?'M':''),raza:col.raza!=null?ganCellStr(r[col.raza]):'',madre:col.madre!=null?ganCellStr(r[col.madre]):'',nombre:col.nombre!=null?ganCellStr(r[col.nombre]):''});}
+      sexo:/^(h|f)/.test(sx)?'H':(/^m/.test(sx)?'M':sexoDef),raza:col.raza!=null?ganCellStr(r[col.raza]):'',madre:col.madre!=null?ganCellStr(r[col.madre]):'',nombre:col.nombre!=null?ganCellStr(r[col.nombre]):''});}
   return {rows:out,cols:col};
 }
 
@@ -9224,8 +9240,9 @@ function ganImportPick(){
 async function ganImportFiles(files){
   let all=[];
   for(const f of files){
-    try{let rows;if(/\.csv$/i.test(f.name)||/text\/csv/.test(f.type))rows=ganReadCsv(await f.text());else rows=await ganReadXlsx(await f.arrayBuffer());
-      const p=ganParseRows(rows);if(!p){toast('No encontré la columna CÓDIGO en '+f.name);continue;}all=all.concat(p.rows);}
+    try{let hojas;if(/\.csv$/i.test(f.name)||/text\/csv/.test(f.type))hojas=[{name:'',rows:ganReadCsv(await f.text())}];else hojas=await ganReadXlsx(await f.arrayBuffer());
+      let leidas=0;hojas.forEach(hj=>{const p=ganParseRows(hj.rows,[hj.name,f.name]);if(p){leidas++;all=all.concat(p.rows);}});
+      if(!leidas)toast('No encontré la columna CÓDIGO en '+f.name);}
     catch(e){console.error(e);toast(e&&e.message==='nozip'?'Ese archivo no es un Excel .xlsx. Expórtalo de nuevo o guárdalo como .xlsx':'No se pudo leer '+f.name);}
   }
   if(!all.length)return;ganImportPreview(all,files.map(f=>f.name));
@@ -9237,7 +9254,7 @@ function ganImportPlan(rows){
     let a=null;if(r.chip)a=GAN.animales.find(x=>x.chip&&String(x.chip)===r.chip&&!usados.has(x.id));
     if(!a)a=GAN.animales.find(x=>String(x.cod)===r.cod&&!usados.has(x.id)&&(!r.chip||!x.chip||String(x.chip)===r.chip));
     if(!a){plan.nuevos.push(r);return;}usados.add(a.id);
-    const ch=[];if(r.lote&&r.lote!==(a.lote||''))ch.push('lote');if(r.nac&&r.nac!==(a.nac||''))ch.push('nacimiento');if(r.sexo&&r.sexo!==a.sexo)ch.push('género');if(r.chip&&r.chip!==(a.chip||''))ch.push('chip');if(r.cod!==String(a.cod))ch.push('código');
+    const ch=[];if(r.lote&&r.lote!==(a.lote||''))ch.push('lote');if(r.nac&&r.nac!==(a.nac||''))ch.push('nacimiento');if(r.sexo&&r.sexo!==a.sexo)ch.push('género');if(r.chip&&r.chip!==(a.chip||''))ch.push('chip');if(r.cod!==String(a.cod))ch.push('código');if(r.raza&&r.raza!==(a.raza||''))ch.push('raza');if(r.madre&&!a.madre&&r.madre!==(a.madreCod||''))ch.push('madre');
     if(a.estado!=='A')plan.reactiva.push({a,r});
     if(ch.length)plan.cambios.push({a,r,ch});else plan.iguales.push({a,r});
   });
@@ -9247,7 +9264,7 @@ function ganImportPlan(rows){
 function ganImportPreview(rows,names){
   const plan=ganImportPlan(rows);ui._ganImp={rows,plan};
   const porLote={};rows.forEach(r=>{const k=r.lote||'Sin lote';porLote[k]=porLote[k]||{h:0,m:0,t:0};porLote[k].t++;if(r.sexo==='H')porLote[k].h++;if(r.sexo==='M')porLote[k].m++;});
-  const sinF=rows.filter(r=>!r.nac).length;
+  const sinF=rows.filter(r=>!r.nac).length;const sinS=rows.filter(r=>!r.sexo).length;
   const body=`<p style="color:var(--muted);margin-bottom:12px">${names.map(esc).join(', ')} · ${rows.length} animales leídos</p>
    <div class="tablewrap" style="margin-bottom:14px"><table><thead><tr><th>Lote</th><th class="r">Hembras</th><th class="r">Machos</th><th class="r">Total</th></tr></thead><tbody>
     ${Object.entries(porLote).map(([l,v])=>`<tr><td>${esc(l)}</td><td class="r tnum">${v.h}</td><td class="r tnum">${v.m}</td><td class="r tnum"><b>${v.t}</b></td></tr>`).join('')}</tbody></table></div>
@@ -9259,6 +9276,7 @@ function ganImportPreview(rows,names){
    ${plan.cambios.length?`<details style="margin:10px 0"><summary style="cursor:pointer;color:var(--muted)">Ver cambios</summary><div class="gan-codes" style="margin-top:8px">${plan.cambios.slice(0,300).map(c=>`<span class="gan-code"><b>${esc(c.r.cod)}</b> ${c.ch.join(', ')}</span>`).join('')}</div></details>`:''}
    ${plan.reactiva.length?`<div class="note" style="margin-top:10px">${plan.reactiva.length} animal(es) figuran vendidos o muertos en la app pero vienen en el archivo; quedarán otra vez como activos.</div>`:''}
    ${sinF?`<div class="note" style="margin-top:10px">${sinF} animal(es) vienen sin fecha de nacimiento.</div>`:''}
+   ${sinS?`<div class="note" style="margin-top:10px;border-left-color:var(--amber)">${sinS} animal(es) vienen sin género. Quedarán sin género hasta que lo pongas en su ficha.</div>`:''}
    ${plan.faltan.length?`<div class="note" style="margin-top:10px;border-left-color:var(--amber)"><b>${plan.faltan.length} animal(es)</b> de ${[...plan.lotes].map(esc).join(', ')} están en la app pero no vienen en el archivo: ${plan.faltan.slice(0,40).map(a=>esc(a.cod)).join(', ')}${plan.faltan.length>40?'…':''}
       <label class="gan-sw" style="margin-top:8px"><input type="checkbox" id="gi_baja"><span>Darlos de baja (salida sin detalle)</span></label></div>`:''}`;
   showModal('Importar animales',body,[{label:'Cancelar',cls:'btn',fn:closeModal},{label:plan.nuevos.length||plan.cambios.length?'Importar':'Listo',cls:'btn primary',fn:ganImportApply}]);
@@ -9266,10 +9284,10 @@ function ganImportPreview(rows,names){
 async function ganImportApply(){
   const {rows,plan}=ui._ganImp||{};if(!plan){closeModal();return;}
   const hoy=ganHoy();const baja=document.getElementById('gi_baja');
-  plan.nuevos.forEach(r=>{const a={id:ganNewId(),cod:r.cod,chip:r.chip,nac:r.nac,sexo:r.sexo,lote:r.lote,raza:r.raza,madre:null,madreCod:r.madre||'',padre:'',notas:'',origen:'Importado',estado:'A'};GAN.animales.push(a);});
+  plan.nuevos.forEach(r=>{const a={id:ganNewId(),cod:r.cod,chip:r.chip,nac:r.nac,sexo:r.sexo,lote:r.lote,raza:r.raza,madre:null,madreCod:r.madre||'',padre:'',notas:r.nombre||'',origen:'Importado',estado:'A'};GAN.animales.push(a);});
   ganIdx=null;
   plan.cambios.forEach(({a,r})=>{if(r.lote&&r.lote!==(a.lote||'')){GAN.eventos.push({id:ganNewId(),t:'tras',a:a.id,f:hoy,de:a.lote||'',para:r.lote,imp:1});a.lote=r.lote;}
-    if(r.nac)a.nac=r.nac;if(r.sexo)a.sexo=r.sexo;if(r.chip)a.chip=r.chip;a.cod=r.cod;});
+    if(r.nac)a.nac=r.nac;if(r.sexo)a.sexo=r.sexo;if(r.chip)a.chip=r.chip;if(r.raza)a.raza=r.raza;if(r.madre&&!a.madre)a.madreCod=r.madre;if(r.nombre&&!a.notas)a.notas=r.nombre;a.cod=r.cod;});
   plan.reactiva.forEach(({a})=>{a.estado='A';delete a.fsal;});
   /* madres que vienen en el archivo */
   GAN.animales.forEach(a=>{if(!a.madre&&a.madreCod){const m=ganFindCod(a.madreCod);if(m&&m.sexo==='H'&&m.id!==a.id){a.madre=m.id;}}});
