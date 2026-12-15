@@ -1215,6 +1215,25 @@ table.gan-edad tr.gan-tot td{border-top:2px solid var(--line)}
 .gan-inf-g td{background:var(--surface2);padding-top:12px!important}
 .gan-inf-g span{margin-left:10px;font-size:12px;color:var(--muted)}
 </style>
+<style id="ganCSS3">
+/* ===== Ganadería: selector de lote ===== */
+.gan-ls{position:relative}
+.gan-ls .input{width:100%;padding-right:38px;cursor:pointer}
+.gan-ls .input:not([readonly]){cursor:text}
+.gan-ls-car{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;cursor:pointer}
+.gan-ls-car svg{width:18px;height:18px}
+.gan-ls-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:260px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.45);padding:4px}
+.gan-ls-it{display:flex;align-items:center;gap:8px;padding:12px 12px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--ink)}
+.gan-ls-it span{flex:1}
+.gan-ls-it i{font-style:normal;font-size:12px;color:var(--muted)}
+.gan-ls-it:hover{background:var(--surface2)}
+.gan-ls-it.on{background:var(--green-soft);color:var(--ink);font-weight:600}
+.gan-ls-it.on::after{content:'✓';color:var(--green-bright,var(--green));margin-left:6px}
+.gan-ls-it svg{width:15px;height:15px;color:var(--muted)}
+.gan-ls-it.otro,.gan-ls-it.nuevo{color:var(--muted);border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+.gan-ls-it.nuevo{border-top:0;border-bottom:1px solid var(--line);color:var(--green-bright,var(--green));border-radius:8px 8px 0 0}
+.gan-ls-vacio{padding:12px;color:var(--muted);font-size:13px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -9238,7 +9257,7 @@ function ganFormHTML(a,pfx){
     <div class="field"><label>Chip</label><input class="input tnum" id="${pfx}_chip" inputmode="numeric" value="${esc(a.chip||'')}"></div>
     <div class="field"><label>Fecha de nacimiento</label><input class="input tnum" type="date" id="${pfx}_nac" value="${esc(a.nac||'')}"></div>
     <div class="field"><label>Género</label><select class="input" id="${pfx}_sexo"><option value="">—</option><option value="H" ${a.sexo==='H'?'selected':''}>Hembra</option><option value="M" ${a.sexo==='M'?'selected':''}>Macho</option></select></div>
-    <div class="field"><label>Lote</label><input class="input" id="${pfx}_lote" list="${pfx}_lotes" value="${esc(a.lote||'')}"><datalist id="${pfx}_lotes">${lotes.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+    <div class="field"><label>Lote</label>${ganLoteInput(pfx+'_lote',a.lote||'','Sin lote · toca para elegir')}</div>
     ${ganRazaHTML(pfx,a.raza)}
     ${ganHembraHTML(pfx+'_madre',madre?madre.cod:(a.madreCod||''),{label:'Madre',exclude:a.id,placeholder:'Escribe el número'})}
     <div class="field"><label>Padre / toro</label><input class="input" id="${pfx}_padre" value="${esc(a.padre||'')}" placeholder="Opcional"></div>
@@ -9345,7 +9364,7 @@ function ganTraslado(ids){
   const lotes=ganLotes();
   showModal(`Trasladar ${ids.length} animal(es)`,`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
      <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gt_f" value="${ganHoy()}"></div>
-     <div class="field"><label>Lote de destino</label><input class="input" id="gt_l" list="gt_ls" placeholder="Elige o escribe un lote nuevo"><datalist id="gt_ls">${lotes.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div></div>
+     <div class="field"><label>Lote de destino</label>${ganLoteInput('gt_l','','Toca para elegir el lote')}</div></div>
      <div class="gan-codes" style="margin-top:12px">${ids.map(id=>{const a=ganById(id);return `<span class="gan-code"><b>${esc(a.cod)}</b> ${esc(a.lote||'sin lote')}</span>`;}).join('')}</div>`,
    [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Trasladar',cls:'btn primary',fn:async()=>{
      const f=document.getElementById('gt_f').value||ganHoy();const l=document.getElementById('gt_l').value.trim();if(!l){toast('Escribe el lote de destino');return;}
@@ -10086,7 +10105,7 @@ function ganEntradaModal(){
   const body=`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
      <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="ge_f" value="${ganHoy()}"></div>
      <div class="field"><label>Vendedor / origen</label><input class="input" id="ge_q" placeholder="Opcional"></div>
-     <div class="field"><label>Lote</label><input class="input" id="ge_l" list="ge_ll" value="${esc(lotes[0]||'')}"><datalist id="ge_ll">${lotes.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+     <div class="field"><label>Lote</label>${ganLoteInput('ge_l',lotes[0]||'','Toca para elegir el lote')}</div>
      <div class="field"><label>Valor total</label><input class="input tnum money" id="ge_val" inputmode="numeric" placeholder="Opcional"></div>
    </div>
    <div class="sec-title" style="margin-top:16px">Animales que entran<span class="ln"></span></div>
@@ -10514,6 +10533,45 @@ function ganInfPdf(){
   const css=(C.cols.length>7?'@page{size:A4 landscape;margin:8mm}':'')+'.gan-inf-tb{width:100%;border-collapse:collapse;font-size:'+(C.cols.length>10?'8.5px':'10px')+'}.gan-inf-tb th,.gan-inf-tb td{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left}.gan-inf-tb .r{text-align:right}.gan-inf-tb th{font-size:.85em;text-transform:uppercase;letter-spacing:.04em;color:#555}.gan-inf-g td{background:#eef3ee;padding-top:7px}.gan-inf-g span{margin-left:8px;color:#666;font-weight:400}.gan-inf-pres{display:flex;gap:12px;flex-wrap:wrap}.gan-inf-pres>.card{flex:1 1 260px}.gan-edad{width:100%;border-collapse:collapse;font-size:11px}.gan-edad td,.gan-edad th{padding:5px 8px;border-bottom:1px solid #ddd}.gan-edad .r{text-align:right}';
   printIsolated(body,C.nombre||'Informe de ganado',css);
 }
+
+
+
+/* ===== Selector de lote: al tocarlo despliega todos los lotes (sin abrir el teclado) ===== */
+function ganLoteInput(id,val,ph){
+  return `<div class="gan-ls" id="${id}_ls"><input class="input" id="${id}" value="${esc(val||'')}" readonly autocomplete="off" placeholder="${esc(ph||'Elige un lote')}"
+     onclick="ganLsOpen('${id}')" onfocus="ganLsOpen('${id}')" oninput="ganLsPintar('${id}',true)" onkeydown="ganLsKey(event,'${id}')">
+   <span class="gan-ls-car" onclick="document.getElementById('${id}').focus();ganLsOpen('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span><div class="gan-ls-pop" id="${id}_pop" hidden></div></div>`;
+}
+function ganLsOpen(id){
+  document.querySelectorAll('.gan-ls-pop:not([hidden])').forEach(p=>{if(p.id!==id+'_pop')p.hidden=true;});
+  const pop=document.getElementById(id+'_pop');if(!pop)return;ganLsPintar(id,false);pop.hidden=false;
+  const it=pop.querySelector('.on');if(it)it.scrollIntoView({block:'nearest'});
+}
+function ganLsPintar(id,filtrar){
+  const inp=document.getElementById(id),pop=document.getElementById(id+'_pop');if(!inp||!pop)return;
+  const v=inp.value.trim();const q=filtrar&&!inp.readOnly?ganKey(v):'';
+  const lotes=ganLotes();const vis=q?lotes.filter(l=>ganKey(l).includes(q)):lotes;
+  const cuenta=l=>GAN.animales.filter(a=>a.estado==='A'&&a.lote===l).length;
+  let h=vis.map(l=>`<div class="gan-ls-it ${l===v?'on':''}" onpointerdown="event.preventDefault();ganLsElegir('${id}',${esc(JSON.stringify(l))})"><span>${esc(l)}</span><i>${cuenta(l)}</i></div>`).join('');
+  if(!inp.readOnly&&v&&!lotes.some(l=>l.toLowerCase()===v.toLowerCase()))h=`<div class="gan-ls-it nuevo" onpointerdown="event.preventDefault();ganLsElegir('${id}',${esc(JSON.stringify(v))})">${ic('plus')}<span>Crear lote “${esc(v)}”</span></div>`+h;
+  if(inp.readOnly)h+=`<div class="gan-ls-it otro" onpointerdown="event.preventDefault();ganLsEscribir('${id}')">${ic('edit')}<span>Escribir otro lote…</span></div>`;
+  if(!h)h='<div class="gan-ls-vacio">Escribe el nombre del lote nuevo</div>';
+  pop.innerHTML=h;pop.hidden=false;
+}
+function ganLsEscribir(id){const inp=document.getElementById(id);if(!inp)return;inp.dataset.prev=inp.value;inp.readOnly=false;inp.value='';inp.placeholder='Nombre del lote';inp.focus();ganLsPintar(id,true);}
+function ganLsElegir(id,l){
+  const inp=document.getElementById(id);if(!inp)return;inp.value=l;inp.readOnly=true;
+  const pop=document.getElementById(id+'_pop');if(pop)pop.hidden=true;inp.blur();inp.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function ganLsKey(e,id){
+  if(e.key==='Escape'){const p=document.getElementById(id+'_pop');if(p)p.hidden=true;return;}
+  if(e.key==='Enter'){e.preventDefault();const inp=document.getElementById(id);const v=inp.value.trim();if(!inp.readOnly&&v){const l=ganLotes().find(x=>x.toLowerCase()===v.toLowerCase());ganLsElegir(id,l||v);}else ganLsOpen(id);}
+}
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest&&e.target.closest('.gan-ls'))return;
+  document.querySelectorAll('.gan-ls-pop:not([hidden])').forEach(p=>{p.hidden=true;const inp=document.getElementById(p.id.replace(/_pop$/,''));
+    if(inp&&!inp.readOnly){if(!inp.value.trim()&&inp.dataset.prev!=null)inp.value=inp.dataset.prev;inp.readOnly=true;}});
+},true);
 
 
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing');const pa=document.getElementById('printArea');if(pa){pa.innerHTML='';if(pa._t){document.title=pa._t;pa._t=null;}}});
