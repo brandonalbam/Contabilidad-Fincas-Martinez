@@ -1045,6 +1045,48 @@ img{max-width:100%}
 </style>
 <style id="ganCSS">
 /* ===== Ganadería ===== */
+.gan-lector{gap:8px}
+.gan-lector .gan-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.6;flex-shrink:0}
+.gan-lector.on .gan-dot{background:var(--green);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}
+.gan-lector small{font-size:11px;color:var(--muted);font-weight:500}
+.gan-lr-test{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);margin-bottom:14px}
+.gan-lr-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--green);flex-shrink:0}
+.gan-lr-ic svg{width:24px;height:24px}
+.gan-lr-last b{display:block;font-size:17px;color:var(--ink)}
+.gan-lr-last span{font-size:12.5px;color:var(--muted)}
+.gan-lr-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--ink);line-height:1.5;font-size:13.5px}
+.gan-lr-steps svg{width:15px;height:15px;vertical-align:-3px}
+.gan-ct-nums{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;padding:6px 18px 0;text-align:center}
+.gan-ct-nums b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}
+.gan-ct-nums span{font-size:12px;color:var(--muted)}
+.gan-ct-big b{font-size:52px;color:var(--amber)}
+.gan-ct-big.done b{color:var(--green)}
+.gan-ct-bar{height:12px;border-radius:99px;background:var(--surface2);margin:14px 18px 0;overflow:hidden}
+.gan-ct-bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s var(--ease)}
+.gan-ct-last{margin:14px 18px 0;padding:12px 14px;border-radius:12px;border-left:4px solid var(--line);background:var(--surface2);min-height:48px}
+.gan-ct-last b{display:block;font-size:15px;color:var(--ink)}
+.gan-ct-last span{font-size:12.5px;color:var(--muted)}
+.gan-ct-last.t-ok,.gan-ct-last.t-fin{border-left-color:var(--green)}
+.gan-ct-last.t-otro,.gan-ct-last.t-nuevo{border-left-color:var(--red)}
+.gan-ct-last.t-dup{border-left-color:var(--amber)}
+.gan-ct-man{display:flex;gap:8px;padding:14px 18px 18px}
+.gan-ct-man .input{flex:1;min-width:0}
+.gan-ct-tabs{flex-wrap:wrap}
+.gan-ct-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--surface2);font-size:11px;margin-left:4px}
+.gan-ct-list{padding:0;overflow:hidden}
+.gan-ct-row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.gan-ct-row:last-child{border-bottom:0}
+.gan-ct-row b{font-size:16px;min-width:60px}
+.gan-ct-det{font-size:12.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gan-ct-ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:13px}
+.gan-ct-ck svg{width:15px;height:15px}
+.gan-ct-ck.warn{border-color:var(--red);color:var(--red)}
+.gan-ct-row.ok .gan-ct-ck{background:var(--green);border-color:var(--green);color:#fff}
+.gan-ct-row.ok b{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.gan-ct-tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--muted)}
+.gan-lote-ct{padding:0 18px 16px;font-size:12.5px;color:var(--muted)}
+.gan-lote-ct b{color:var(--ink)}
+
 .gan-hb{grid-column:1/-1}
 .gan-hb-list{display:flex;flex-direction:column;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface2);margin-top:2px}
 .gan-hb-op{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:11px 13px;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
@@ -8726,7 +8768,7 @@ function ganNorm(){
 let ganIdx=null;
 function ganById(id){if(!ganIdx){ganIdx=new Map();GAN.animales.forEach(a=>ganIdx.set(a.id,a));}return ganIdx.get(id)||null;}
 function ganNewId(){return GAN.seq++;}
-async function ganLoadLocal(){const s=await Store.get('ganado');if(s){try{GAN=JSON.parse(s);}catch(e){}}ganNorm();}
+async function ganLoadLocal(){const s=await Store.get('ganado');if(s){try{GAN=JSON.parse(s);}catch(e){}}ganNorm();try{const c=await Store.get('ganConteo');GAN_CONT=c?JSON.parse(c):null;}catch(e){GAN_CONT=null;}}
 async function ganSave(){
   if(roGuard())return false;
   ganIdx=null;GAN.ts=Date.now();
@@ -8904,7 +8946,7 @@ function ganParseRows(rows,hint){
 /* ===================== INVENTARIO ===================== */
 function ganUi(){
   if(ui._ganInit)return;ui._ganInit=true;
-  Object.assign(ui,{ganTab:'lista',ganQ:'',ganLote:'',ganSexo:'',ganRango:'',ganEstado:'A',ganShow:60,ganSel:new Set(),
+  Object.assign(ui,{ganTab:GAN_CONT?'conteo':'lista',ganQ:'',ganLote:'',ganSexo:'',ganRango:'',ganEstado:'A',ganShow:60,ganSel:new Set(),
     ganEdLote:'',ganEdRef:'',ganSimOn:false,ganSimModo:'jov',ganSimTipo:'quitar',ganSimN:'',ganSimSF:'conservar',
     ganRepLote:'',ganSanLote:'',ganPesTab:'pesos',ganPesLote:'',ganCosYear:String(new Date().getFullYear())});
 }
@@ -8916,7 +8958,9 @@ const GAN_IC={
   syringe:'<path d="M18 2l4 4"/><path d="M17 7l3-3"/><path d="M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/><path d="M9 11l4 4"/><path d="M5 19l-3 3"/><path d="M14 4l6 6"/>',
   scale:'<path d="M3 7h18"/><path d="M12 3v4"/><path d="M5 7l-3 7a4 4 0 0 0 6 0z"/><path d="M19 7l-3 7a4 4 0 0 0 6 0z"/><path d="M8 21h8"/><path d="M12 7v14"/>',
   heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
-  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M10.2 11.8a2.6 2.6 0 0 1 3.6 0"/><circle cx="12" cy="14.5" r=".9"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>'
 };
 function gic(n){return GAN_IC[n]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+GAN_IC[n]+'</svg>':ic(n);}
 function ganLoteOpts(sel,todos){return (todos?`<option value="">${todos}</option>`:'')+ganLotes().map(l=>`<option ${sel===l?'selected':''}>${esc(l)}</option>`).join('');}
@@ -8938,12 +8982,12 @@ function ganKpis(){
 }
 function renderGan(){
   ganUi();
-  document.getElementById('topctl').innerHTML=`<button class="btn" onclick="ganImportPick()">${gic('upload')}Importar Excel</button><button class="btn primary" onclick="ganNuevo()">${ic('plus')}Nuevo animal</button>`;
+  document.getElementById('topctl').innerHTML=`${ganLectorBtn()}<button class="btn" onclick="ganImportPick()">${gic('upload')}Importar Excel</button><button class="btn primary" onclick="ganNuevo()">${ic('plus')}Nuevo animal</button>`;
   const C=document.getElementById('content');
   if(!GAN.animales.length){C.innerHTML=ganEmpty();return;}
-  const tabs=[['lista','Animales'],['edad','Por edad'],['lotes','Lotes']];
-  C.innerHTML=ganKpis()+`<div class="seg" style="margin-bottom:16px">${tabs.map(([k,l])=>`<button class="seg-btn ${ui.ganTab===k?'on':''}" onclick="ui.ganTab='${k}';renderGan()">${l}</button>`).join('')}</div><div id="ganTabBody"></div>`;
-  ({lista:ganRenderLista,edad:ganRenderEdad,lotes:ganRenderLotes}[ui.ganTab]||ganRenderLista)();
+  const tabs=[['lista','Animales'],['edad','Por edad'],['lotes','Lotes']];if(GAN_CONT)tabs.push(['conteo','Conteo · '+GAN_CONT.lote]);else if(ui.ganTab==='conteo')ui.ganTab='lotes';
+  C.innerHTML=(ui.ganTab==='conteo'&&GAN_CONT?'':ganKpis())+`<div class="seg" style="margin-bottom:16px">${tabs.map(([k,l])=>`<button class="seg-btn ${ui.ganTab===k?'on':''}" onclick="ui.ganTab='${k}';renderGan()">${l}</button>`).join('')}</div><div id="ganTabBody"></div>`;
+  ({lista:ganRenderLista,edad:ganRenderEdad,lotes:ganRenderLotes,conteo:ganRenderConteo}[ui.ganTab]||ganRenderLista)();
 }
 
 /* ----- Lista de animales ----- */
@@ -9101,9 +9145,9 @@ function ganRenderLotes(){
   const lotes=ganLotes();const sinLote=act.filter(a=>!a.lote);
   const card=(l,arr)=>{const t=ganTablaEdad(arr);return `<div class="card panel gan-lote">
      <div class="ph"><div><h2>${esc(l||'Sin lote')}</h2><p>${arr.length} animales · ${t.H} hembras · ${t.M} machos</p></div>
-       ${l?`<div style="display:flex;gap:6px"><button class="iconbtn" title="Ver animales" onclick="ui.ganLote=${esc(JSON.stringify(l))};ui.ganTab='lista';renderGan()">${ic('list')}</button><button class="iconbtn" title="Tabla por edad" onclick="ui.ganEdLote=${esc(JSON.stringify(l))};ui.ganTab='edad';renderGan()">${ic('table')}</button><button class="iconbtn" title="Renombrar" onclick="ganLoteRen(${esc(JSON.stringify(l))})">${ic('edit')}</button>${arr.length?'':`<button class="iconbtn" title="Eliminar" onclick="ganLoteDel(${esc(JSON.stringify(l))})">${ic('trash')}</button>`}</div>`:''}</div>
-     <div class="gan-minis">${t.rows.map(r=>`<div><span>${r.n}</span><b class="tnum">${r.h+r.m}</b></div>`).join('')}</div></div>`;};
-  B.innerHTML=`<div style="margin-bottom:12px"><button class="btn" onclick="ganLoteNuevo()">${ic('plus')}Nuevo lote</button></div>
+       ${l?`<div style="display:flex;gap:6px"><button class="iconbtn" title="Ver animales" onclick="ui.ganLote=${esc(JSON.stringify(l))};ui.ganTab='lista';renderGan()">${ic('list')}</button><button class="iconbtn" title="Tabla por edad" onclick="ui.ganEdLote=${esc(JSON.stringify(l))};ui.ganTab='edad';renderGan()">${ic('table')}</button><button class="iconbtn" title="Verificar con el lector" onclick="ganConteoIniciar(${esc(JSON.stringify(l))})">${gic('scan')}</button><button class="iconbtn" title="Renombrar" onclick="ganLoteRen(${esc(JSON.stringify(l))})">${ic('edit')}</button>${arr.length?'':`<button class="iconbtn" title="Eliminar" onclick="ganLoteDel(${esc(JSON.stringify(l))})">${ic('trash')}</button>`}</div>`:''}</div>
+     <div class="gan-minis">${t.rows.map(r=>`<div><span>${r.n}</span><b class="tnum">${r.h+r.m}</b></div>`).join('')}</div>${l?ganUltConteoTxt(l):''}</div>`;};
+  B.innerHTML=`<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="ganLoteNuevo()">${ic('plus')}Nuevo lote</button><button class="btn" onclick="ganConteoElegir()">${gic('scan')}Verificar un lote con el lector</button></div>
    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${lotes.map(l=>card(l,act.filter(a=>a.lote===l))).join('')}${sinLote.length?card('',sinLote):''}</div>`;
 }
 function ganLoteNuevo(){
@@ -9306,6 +9350,213 @@ async function ganImportApply(){
   toast(`Importación lista: ${plan.nuevos.length} nuevo(s), ${plan.cambios.length} actualizado(s)`);
 }
 
+/* ===================== LECTOR RFID (Bluetooth, modo teclado) =====================
+   Los lectores de bastón (Allflex, Gallagher, Tru-Test, Agrident…) emparejados por Bluetooth
+   en modo teclado (HID) "escriben" el número del chip muy rápido y terminan con Enter.
+   La app reconoce esa ráfaga: fuera de un conteo abre la ficha del animal; durante un
+   conteo de lote lo marca como verificado. El navegador no deja ver el estado del
+   Bluetooth, así que el lector se da por conectado cuando llega el primer chip. */
+let GAN_CONT=null;
+const GAN_SCAN={buf:'',t0:0,last:0,n:0,timer:null,ult:0,ultCod:'',ac:null,wl:null};
+function ganChipNorm(s){let d=String(s==null?'':s).replace(/\D/g,'');if(d.length>15)d=d.slice(-15);return d;}
+function ganBuscarChip(code){
+  const d=ganChipNorm(code);if(d.length<8)return null;const L=GAN.animales;
+  let a=L.find(x=>x.estado==='A'&&x.chip&&ganChipNorm(x.chip)===d)||L.find(x=>x.chip&&ganChipNorm(x.chip)===d);
+  if(!a&&d.length>=12){const t=d.slice(-12);const m=L.filter(x=>x.chip&&ganChipNorm(x.chip).slice(-12)===t);a=m.find(x=>x.estado==='A')||m[0]||null;}
+  return a||null;
+}
+function ganScanEditable(el){if(!el||el===document.body)return false;const t=el.tagName;return t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!!el.isContentEditable;}
+function ganScanKey(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(ganScanEditable(e.target))return; /* dentro de un campo el chip se escribe ahí (buscador, campo Chip…) */
+  const k=e.key,now=performance.now();
+  if(k&&k.length===1){
+    if(now-GAN_SCAN.last>100){GAN_SCAN.buf='';GAN_SCAN.t0=now;GAN_SCAN.n=0;}
+    GAN_SCAN.buf+=k;GAN_SCAN.n++;GAN_SCAN.last=now;
+    if(GAN_SCAN.n>1&&k===' ')e.preventDefault();
+    clearTimeout(GAN_SCAN.timer);GAN_SCAN.timer=setTimeout(()=>ganScanFin(),200); /* lectores que no mandan Enter */
+    return;
+  }
+  if((k==='Enter'||k==='Tab')&&GAN_SCAN.buf&&now-GAN_SCAN.last<250){if(ganScanFin())e.preventDefault();}
+}
+function ganScanFin(){
+  clearTimeout(GAN_SCAN.timer);const raw=GAN_SCAN.buf,n=GAN_SCAN.n,dur=GAN_SCAN.last-GAN_SCAN.t0;GAN_SCAN.buf='';GAN_SCAN.n=0;
+  const d=raw.replace(/\D/g,'');if(d.length<8)return false;
+  if(n>1&&dur/(n-1)>70)return false; /* demasiado lento: es una persona tecleando, no el lector */
+  ganOnScan(d);return true;
+}
+document.addEventListener('keydown',ganScanKey,true);
+
+function ganPuedeGan(){try{if(ui.needLogin)return false;if(typeof perfilCanView==='function'&&!perfilCanView('gan'))return false;}catch(e){}return true;}
+function ganBeep(tipo){
+  try{if(navigator.vibrate)navigator.vibrate(tipo==='ok'?60:tipo==='fin'?[80,60,80,60,200]:[120,80,120]);}catch(e){}
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ac=GAN_SCAN.ac||(GAN_SCAN.ac=new C());if(ac.state==='suspended')ac.resume();
+    const tono=(f,t0,d)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;const t=ac.currentTime+t0;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02);};
+    if(tipo==='ok')tono(1400,0,.12);else if(tipo==='fin'){tono(1050,0,.12);tono(1400,.14,.12);tono(1750,.28,.25);}else if(tipo==='dup')tono(700,0,.18);else{tono(330,0,.18);tono(330,.24,.22);}}catch(e){}
+}
+function ganIrGan(){if(ui.view!=='gan'){ui.view='gan';document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.view==='gan'));render();}}
+function ganOnScan(code){
+  if(!ganPuedeGan())return;
+  const chip=ganChipNorm(code);GAN_SCAN.ult=Date.now();GAN_SCAN.ultCod=chip;ganLectorRefresh();
+  const a=ganBuscarChip(chip);
+  /* ventana de prueba del lector abierta */
+  const prueba=document.getElementById('glr_last');
+  if(prueba){prueba.innerHTML=ganPruebaTxt(chip,a);ganBeep(a?'ok':'err');return;}
+  /* conteo de lote en pantalla */
+  if(GAN_CONT&&ui.view==='gan'&&ui.ganTab==='conteo'&&!document.getElementById('overlay').classList.contains('show')){ganConteoMarcar(chip,false);return;}
+  const ov=document.getElementById('overlay').classList.contains('show');
+  if(ov){ /* un formulario abierto con el campo Chip vacío: lo llena */
+    const f=[...document.querySelectorAll('#overlay input[id$="_chip"]')].find(x=>!x.value.trim());
+    if(f){f.value=chip;f.dispatchEvent(new Event('input'));ganBeep('ok');toast('Chip escrito en el formulario');return;}
+  }
+  if(!a){ganBeep('err');if(ov)closeModal();ganIrGan();ganChipNuevo(chip);return;}
+  ganBeep('ok');if(ov)closeModal();ganIrGan();ganFicha(a.id);
+}
+function ganPruebaTxt(chip,a){
+  return `<b class="tnum">${esc(chip)}</b><span>${a?'Animal '+esc(a.cod)+' · '+esc(ganEdadTxt(a.nac))+(a.lote?' · '+esc(a.lote):'')+(a.estado!=='A'?' · ya no está en la finca':''):'Este chip no está en el inventario'}</span>`;
+}
+
+/* ----- Estado del lector ----- */
+function ganHace(ms){const s=Math.round((Date.now()-ms)/1000);if(s<60)return 'hace un momento';const m=Math.round(s/60);if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);return 'hace '+h+' h';}
+function ganLectorBtn(){
+  const on=!!GAN_SCAN.ult;
+  return `<button class="btn gan-lector ${on?'on':''}" id="ganLectorBtn" onclick="ganLectorAyuda()" title="Lector RFID"><span class="gan-dot"></span>${on?'Lector activo':'Lector RFID'}${on?`<small>${ganHace(GAN_SCAN.ult)}</small>`:''}</button>`;
+}
+function ganLectorRefresh(){const b=document.getElementById('ganLectorBtn');if(b)b.outerHTML=ganLectorBtn();}
+setInterval(()=>{if(GAN_SCAN.ult)ganLectorRefresh();},30000);
+function ganLectorAyuda(){
+  const a=GAN_SCAN.ultCod?ganBuscarChip(GAN_SCAN.ultCod):null;
+  showModal('Lector de chips RFID',`
+   <div class="gan-lr-test"><div class="gan-lr-ic">${gic('scan')}</div><div><div style="font-size:12px;color:var(--muted);margin-bottom:4px">${GAN_SCAN.ult?'Último chip leído':'Escanea un chip para probar'}</div><div id="glr_last" class="gan-lr-last">${GAN_SCAN.ultCod?ganPruebaTxt(GAN_SCAN.ultCod,a):'<span>Esperando lectura…</span>'}</div></div></div>
+   <ol class="gan-lr-steps">
+     <li>En el lector activa el <b>modo teclado</b> (también aparece como <i>HID</i> o <i>Bluetooth keyboard</i>).</li>
+     <li>Emparéjalo en los ajustes de Bluetooth del celular, como si fuera un teclado.</li>
+     <li>Con la app abierta escanea un chip: se abre la ficha del animal. En <b>Lotes</b> toca ${gic('scan')} para verificar un lote animal por animal.</li>
+   </ol>
+   <div class="note" style="margin-top:12px">La app no puede ver la conexión Bluetooth: sabe que el lector está conectado cuando recibe el primer chip.</div>
+   <div class="field" style="margin-top:14px"><label>¿Escaneas y no pasa nada? Toca este campo y escanea otra vez</label><input class="input tnum" id="glr_in" inputmode="none" autocomplete="off" placeholder="El número del chip aparecerá aquí" onkeydown="if(event.key==='Enter'){event.preventDefault();const v=this.value;this.value='';if(ganChipNorm(v).length>=8)ganOnScan(v);}"></div>`,
+   [{label:'Cerrar',cls:'btn primary',fn:closeModal}]);
+}
+
+/* ----- Chip que no está en el inventario ----- */
+function ganChipNuevo(chip){
+  showModal('Chip no registrado',`<p style="color:var(--muted);margin-bottom:14px">El chip <b class="tnum" style="color:var(--ink)">${esc(chip)}</b> no está en el inventario.</p>
+    <div class="form-grid" style="grid-template-columns:1fr">${ganHembraHTML('gcn_a','',{label:'¿Es de un animal que ya está en la app? Escribe su número',placeholder:'Número de animal',sexo:''})}</div>`,
+   [{label:'Cancelar',cls:'btn',fn:closeModal},
+    {label:'Asignar a ese animal',cls:'btn',fn:async()=>{const v=document.getElementById('gcn_a').value.trim();const a=v?ganFindCod(v):null;if(!a){toast('Escribe el número de un animal de la app');return;}
+       const antes=a.chip;a.chip=chip;await ganSave();closeModal();render();ganFicha(a.id);toast(antes?'Chip del animal '+a.cod+' reemplazado':'Chip asignado al animal '+a.cod);}},
+    {label:'Agregar animal nuevo',cls:'btn primary',fn:()=>{closeModal();ganNuevo({chip});}}]);
+}
+
+/* ===================== CONTEO / VERIFICACIÓN DE LOTE ===================== */
+async function ganConteoGuardar(){try{await Store.set('ganConteo',GAN_CONT?JSON.stringify(GAN_CONT):'');}catch(e){}}
+function ganConteoElegir(){
+  const lotes=ganLotes().filter(l=>ganActivos().some(a=>a.lote===l));if(!lotes.length){toast('No hay lotes con animales');return;}
+  showModal('Verificar un lote',`<div class="field"><label>Lote</label><select class="input" id="gce_l">${lotes.map(l=>`<option>${esc(l)}</option>`).join('')}</select></div>
+    <p style="color:var(--muted);margin-top:12px;line-height:1.5">Vas pasando el lector por cada animal: la app los marca y te dice cuántos faltan.</p>`,
+   [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Empezar',cls:'btn primary',fn:()=>{const l=document.getElementById('gce_l').value;closeModal();ganConteoIniciar(l);}}]);
+}
+function ganConteoIniciar(lote){
+  const go=async()=>{
+    const ids=ganActivos().filter(a=>a.lote===lote).sort(ganCmpCod).map(a=>a.id);
+    if(!ids.length){toast('El lote '+lote+' no tiene animales');return;}
+    GAN_CONT={lote,ini:new Date().toISOString(),ids,ok:{},otros:{},nuevos:[],man:{},last:null,filtro:'faltan'};
+    await ganConteoGuardar();closeModal();ganIrGan();ui.ganTab='conteo';renderGan();ganWakeLock(true);
+  };
+  if(GAN_CONT&&GAN_CONT.lote===lote){closeModal();ganIrGan();ui.ganTab='conteo';renderGan();ganWakeLock(true);return;}
+  if(GAN_CONT){confirmModal('Hay un conteo en curso',`Vas en el lote <b>${esc(GAN_CONT.lote)}</b> (${Object.keys(GAN_CONT.ok).length} de ${GAN_CONT.ids.length}). Si empiezas otro, ese conteo se descarta.`,go);return;}
+  go();
+}
+async function ganWakeLock(on){ /* la pantalla no se apaga mientras cuentas */
+  try{if(on&&'wakeLock' in navigator&&!GAN_SCAN.wl){GAN_SCAN.wl=await navigator.wakeLock.request('screen');GAN_SCAN.wl.addEventListener('release',()=>{GAN_SCAN.wl=null;});}
+    else if(!on&&GAN_SCAN.wl){await GAN_SCAN.wl.release();GAN_SCAN.wl=null;}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&GAN_CONT&&ui&&ui.view==='gan'&&ui.ganTab==='conteo')ganWakeLock(true);});
+function ganConteoMarcar(t,manual){
+  if(!GAN_CONT)return;const C=GAN_CONT;t=String(t||'').trim();if(!t)return;
+  let a=ganBuscarChip(t);if(!a&&manual)a=ganFindCod(t);
+  if(!a){const chip=ganChipNorm(t);if(chip.length>=8&&!C.nuevos.includes(chip))C.nuevos.push(chip);
+    C.last={t:'nuevo',txt:manual&&chip.length<8?'No encontré el animal '+t:'Chip '+chip+' no está en el inventario'};ganBeep('err');}
+  else if(C.ids.includes(a.id)){
+    if(C.ok[a.id]){C.last={t:'dup',id:a.id,txt:'El '+a.cod+' ya estaba verificado'};ganBeep('dup');}
+    else{C.ok[a.id]=Date.now();if(manual)C.man[a.id]=1;const f=C.ids.length-Object.keys(C.ok).length;
+      C.last={t:f?'ok':'fin',id:a.id,txt:f?'Animal '+a.cod+' verificado':'¡Lote completo! Los '+C.ids.length+' animales están verificados'};ganBeep(f?'ok':'fin');}
+  }else{
+    if(!C.otros[a.id])C.otros[a.id]=Date.now();
+    C.last={t:'otro',id:a.id,txt:'El '+a.cod+(a.estado!=='A'?' figura como vendido o muerto':a.lote?' es del lote '+a.lote:' no tiene lote')};ganBeep('err');
+  }
+  ganConteoGuardar();ganRenderConteo();
+}
+function ganConteoToggle(id){
+  const C=GAN_CONT;if(!C)return;const a=ganById(id);if(!a)return;
+  if(C.ok[id]){delete C.ok[id];delete C.man[id];C.last={t:'dup',id,txt:'Quitaste la verificación del '+a.cod};}
+  else{C.ok[id]=Date.now();C.man[id]=1;const f=C.ids.length-Object.keys(C.ok).length;C.last={t:f?'ok':'fin',id,txt:f?'Animal '+a.cod+' marcado a mano':'¡Lote completo! Los '+C.ids.length+' animales están verificados'};ganBeep(f?'ok':'fin');}
+  ganConteoGuardar();ganRenderConteo();
+}
+function ganConteoFiltro(f){if(!GAN_CONT)return;GAN_CONT.filtro=f;ganConteoGuardar();ganRenderConteo();}
+function ganConteoManual(){const i=document.getElementById('gct_in');if(!i)return;const v=i.value.trim();if(!v)return;i.value='';ganConteoMarcar(v,true);const j=document.getElementById('gct_in');if(j)j.focus();}
+function ganRenderConteo(){
+  const B=document.getElementById('ganTabBody');const C=GAN_CONT;if(!B)return;
+  if(!C){B.innerHTML='';return;}
+  const tot=C.ids.length,ok=C.ids.filter(id=>C.ok[id]).length,faltan=tot-ok,pct=tot?Math.round(ok*100/tot):0;
+  const otros=Object.keys(C.otros).map(Number).map(ganById).filter(Boolean);
+  const f=C.filtro||'faltan';const L=C.last;const la=L&&L.id?ganById(L.id):null;
+  const det=a=>esc([ganEdadTxt(a.nac),a.sexo==='H'?'Hembra':a.sexo==='M'?'Macho':'',a.raza].filter(x=>x&&x!=='—').join(' · '));
+  const fila=a=>{const v=!!C.ok[a.id];return `<button type="button" class="gan-ct-row ${v?'ok':''}" onclick="ganConteoToggle(${a.id})"><span class="gan-ct-ck">${v?gic('check'):''}</span><b class="tnum">${esc(a.cod)}</b><span class="gan-ct-det">${det(a)}</span>${v&&C.man[a.id]?'<span class="gan-ct-tag">a mano</span>':''}</button>`;};
+  const ids=f==='ok'?C.ids.filter(id=>C.ok[id]).sort((x,y)=>C.ok[y]-C.ok[x]):f==='todos'?C.ids:C.ids.filter(id=>!C.ok[id]);
+  const lista=f==='otros'?(otros.length?otros.map(a=>`<div class="gan-ct-row"><span class="gan-ct-ck warn">!</span><b class="tnum">${esc(a.cod)}</b><span class="gan-ct-det">${a.estado!=='A'?'Vendido o muerto':esc(a.lote||'Sin lote')} · ${det(a)}</span></div>`).join('')+(otros.some(a=>a.estado==='A')?`<div style="padding:12px"><button class="btn sm" onclick="ganConteoPasar()">${gic('move')}Pasarlos al lote ${esc(C.lote)}</button></div>`:''):'<div class="gan-hb-mas">Ningún animal de otro lote</div>')
+    :f==='nuevos'?(C.nuevos.length?C.nuevos.map(ch=>`<button type="button" class="gan-ct-row" onclick="ganChipNuevo('${esc(ch)}')"><span class="gan-ct-ck warn">?</span><b class="tnum">${esc(ch)}</b><span class="gan-ct-det">Toca para registrarlo o asignarlo</span></button>`).join(''):'<div class="gan-hb-mas">Ningún chip desconocido</div>')
+    :(ids.length?ids.map(id=>ganById(id)).filter(Boolean).map(fila).join(''):`<div class="gan-hb-mas">${f==='faltan'?'No falta ningún animal 🎉':'Aún no has verificado animales'}</div>`);
+  const tab=(k,l,n)=>`<button class="seg-btn ${f===k?'on':''}" onclick="ganConteoFiltro('${k}')">${l}${n!=null?` <span class="gan-ct-n">${n}</span>`:''}</button>`;
+  B.innerHTML=`<div class="card panel gan-ct">
+     <div class="ph"><div><h2>Conteo del lote ${esc(C.lote)}</h2><p>Empezó ${new Date(C.ini).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'})} · pasa el lector por cada animal</p></div>
+       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="ganConteoCancelar()">Descartar</button><button class="btn sm primary" onclick="ganConteoTerminar()">Terminar</button></div></div>
+     <div class="gan-ct-nums">
+       <div><b class="tnum">${ok}</b><span>verificado${ok===1?'':'s'}</span></div>
+       <div class="gan-ct-big ${faltan?'':'done'}"><b class="tnum">${faltan}</b><span>${faltan?'falta'+(faltan===1?'':'n'):'¡completo!'}</span></div>
+       <div><b class="tnum">${tot}</b><span>en el lote</span></div>
+     </div>
+     <div class="gan-ct-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+     <div class="gan-ct-last t-${L?L.t:'wait'}" aria-live="polite">${L?`<b>${esc(L.txt)}</b>${la&&L.t!=='nuevo'?`<span>${det(la)}</span>`:''}`:`<b>Esperando el primer chip…</b><span>${GAN_SCAN.ult?'Lector activo':'Empareja el lector por Bluetooth en modo teclado y escanea'}</span>`}</div>
+     <div class="gan-ct-man"><input class="input tnum" id="gct_in" placeholder="Número o chip a mano" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();ganConteoManual();}"><button class="btn" onclick="ganConteoManual()">Marcar</button></div>
+   </div>
+   <div class="seg gan-ct-tabs" style="margin:14px 0 10px">${tab('faltan','Faltan',faltan)}${tab('ok','Verificados',ok)}${tab('todos','Todos',null)}${otros.length?tab('otros','De otro lote',otros.length):''}${C.nuevos.length?tab('nuevos','Sin registrar',C.nuevos.length):''}</div>
+   <div class="card gan-ct-list">${lista}</div>`;
+}
+function ganConteoPasar(){
+  const C=GAN_CONT;if(!C)return;const as=Object.keys(C.otros).map(Number).map(ganById).filter(a=>a&&a.estado==='A');if(!as.length)return;
+  confirmModal('Pasar al lote '+esc(C.lote),`${as.length} animal(es) quedarán en el lote <b>${esc(C.lote)}</b> y contarán como verificados: ${as.map(a=>esc(a.cod)).join(', ')}.`,async()=>{
+    const hoy=ganHoy();as.forEach(a=>{GAN.eventos.push({id:ganNewId(),t:'tras',a:a.id,f:hoy,de:a.lote||'',para:C.lote});a.lote=C.lote;if(!C.ids.includes(a.id))C.ids.push(a.id);C.ok[a.id]=C.otros[a.id];delete C.otros[a.id];});
+    C.last={t:'ok',txt:as.length+' animal(es) pasados al lote '+C.lote};C.filtro='faltan';
+    await ganSave();await ganConteoGuardar();closeModal();renderGan();toast('Traslado hecho');});
+}
+function ganConteoResumenTxt(){
+  const C=GAN_CONT;const ok=C.ids.filter(id=>C.ok[id]).length;const falt=C.ids.filter(id=>!C.ok[id]).map(ganById).filter(Boolean);
+  const otros=Object.keys(C.otros).map(Number).map(ganById).filter(Boolean);
+  return `Conteo lote ${C.lote} · ${fmtFecha(ganHoy())}\nVerificados: ${ok} de ${C.ids.length}\nFaltan (${falt.length}): ${falt.map(a=>a.cod).join(', ')||'ninguno'}`+
+    (otros.length?`\nDe otro lote (${otros.length}): ${otros.map(a=>a.cod+(a.lote?' ('+a.lote+')':'')).join(', ')}`:'')+(C.nuevos.length?`\nChips sin registrar (${C.nuevos.length}): ${C.nuevos.join(', ')}`:'');
+}
+function ganConteoTerminar(){
+  const C=GAN_CONT;if(!C)return;const ok=C.ids.filter(id=>C.ok[id]).length;const falt=C.ids.filter(id=>!C.ok[id]).map(ganById).filter(Boolean);
+  const otros=Object.keys(C.otros).length;
+  showModal('Terminar conteo · '+esc(C.lote),`
+    <div class="gan-pills"><div class="gan-pill"><span>Verificados</span><b>${ok} de ${C.ids.length}</b></div><div class="gan-pill"><span>Faltan</span><b>${falt.length}</b></div>${otros?`<div class="gan-pill"><span>De otro lote</span><b>${otros}</b></div>`:''}${C.nuevos.length?`<div class="gan-pill"><span>Sin registrar</span><b>${C.nuevos.length}</b></div>`:''}</div>
+    ${falt.length?`<div style="margin-top:14px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">No se escanearon:</div><div class="gan-codes">${falt.map(a=>`<span class="gan-code"><b>${esc(a.cod)}</b></span>`).join('')}</div></div>`:'<div class="note" style="margin-top:14px">Todos los animales del lote quedaron verificados.</div>'}
+    <p style="color:var(--muted);margin-top:14px;font-size:13px">El resultado queda guardado en la tarjeta del lote. Los animales que faltan no se cambian: si se vendieron o murieron, regístralo en su ficha.</p>`,
+   [{label:'Seguir contando',cls:'btn',fn:closeModal},{label:'Copiar resumen',cls:'btn',fn:()=>ganCopy(ganConteoResumenTxt())},{label:'Terminar',cls:'btn primary',fn:async()=>{
+      if(!Array.isArray(GAN.conteos))GAN.conteos=[];
+      GAN.conteos.push({id:ganNewId(),f:ganHoy(),lote:C.lote,total:C.ids.length,ok,faltan:falt.map(a=>a.cod),otros:Object.keys(C.otros).map(Number).map(ganById).filter(Boolean).map(a=>a.cod),nuevos:C.nuevos.slice()});
+      if(GAN.conteos.length>60)GAN.conteos=GAN.conteos.slice(-60);
+      GAN_CONT=null;await ganConteoGuardar();await ganSave();ganWakeLock(false);closeModal();ui.ganTab='lotes';renderGan();toast('Conteo guardado');}}]);
+}
+function ganConteoCancelar(){confirmModal('Descartar conteo',`Se borra el conteo del lote <b>${esc(GAN_CONT.lote)}</b> sin guardar.`,async()=>{GAN_CONT=null;await ganConteoGuardar();ganWakeLock(false);closeModal();ui.ganTab='lotes';renderGan();});}
+function ganUltConteoTxt(l){
+  const c=(GAN.conteos||[]).filter(x=>x.lote===l).slice(-1)[0];
+  const curso=GAN_CONT&&GAN_CONT.lote===l;
+  if(!c&&!curso)return '';
+  return `<div class="gan-lote-ct">${curso?`<button class="btn sm" onclick="ganConteoIniciar(${esc(JSON.stringify(l))})">${gic('scan')}Conteo en curso · ${Object.keys(GAN_CONT.ok).length} de ${GAN_CONT.ids.length}</button>`:`Último conteo ${fmtFecha(c.f)}: <b>${c.ok} de ${c.total}</b>${c.faltan.length?` · faltaron ${c.faltan.length}`:' · completo'}`}</div>`;
+}
+
 /* ===================== SELECTOR DE ANIMALES (lotes / códigos) ===================== */
 function ganPickHTML(pfx,opts){
   opts=opts||{};const ids=opts.ids||[];const modo=ids.length||opts.modo==='cod'?'cod':'lote';
@@ -9398,25 +9649,25 @@ function ganRazaSel(pfx){const sel=document.getElementById(pfx+'_razaSel'),inp=d
 /* ----- Buscador de hembras por número: al escribir se despliegan las que coinciden ----- */
 function ganHembraHTML(id,val,o){
   o=o||{};
-  return `<div class="field gan-hb"><label>${o.label||'Hembra'}</label><input class="input tnum" id="${id}" value="${esc(val||'')}" placeholder="${o.placeholder||'Escribe el número'}" autocomplete="off" inputmode="search" data-ex="${o.exclude!=null?o.exclude:''}" oninput="ganHembraSug('${id}')" onfocus="ganHembraSug('${id}')" onblur="setTimeout(()=>ganHembraCerrar('${id}'),180)" onkeydown="ganHembraTecla(event,'${id}')"><div class="gan-hb-list" id="${id}_list" style="display:none"></div></div>`;
+  return `<div class="field gan-hb"><label>${o.label||'Hembra'}</label><input class="input tnum" id="${id}" value="${esc(val||'')}" placeholder="${o.placeholder||'Escribe el número'}" autocomplete="off" inputmode="search" data-ex="${o.exclude!=null?o.exclude:''}" data-sx="${o.sexo!=null?o.sexo:'H'}" oninput="ganHembraSug('${id}')" onfocus="ganHembraSug('${id}')" onblur="setTimeout(()=>ganHembraCerrar('${id}'),180)" onkeydown="ganHembraTecla(event,'${id}')"><div class="gan-hb-list" id="${id}_list" style="display:none"></div></div>`;
 }
-function ganHembraLista(q,ex){
-  q=String(q||'').trim().toLowerCase();if(!q)return [];
-  const hs=ganActivos().filter(a=>a.sexo==='H'&&a.id!==ex);const pre=[],con=[];
+function ganHembraLista(q,ex,sx){
+  q=String(q||'').trim().toLowerCase();if(!q)return [];if(sx==null)sx='H';
+  const hs=ganActivos().filter(a=>(!sx||a.sexo===sx)&&a.id!==ex);const pre=[],con=[];
   hs.forEach(a=>{const c=String(a.cod).toLowerCase(),ch=String(a.chip||'');if(c.startsWith(q))pre.push(a);else if(c.includes(q)||(q.length>=4&&ch.includes(q)))con.push(a);});
   pre.sort((a,b)=>String(a.cod).length-String(b.cod).length||ganCmpCod(a,b));con.sort(ganCmpCod);
   return pre.concat(con);
 }
 function ganHembraSug(id){
   const inp=document.getElementById(id),box=document.getElementById(id+'_list');if(!inp||!box)return;
-  const ex=inp.dataset.ex===''?null:+inp.dataset.ex;const q=inp.value.trim();
+  const ex=inp.dataset.ex===''?null:+inp.dataset.ex;const sx=inp.dataset.sx==null?'H':inp.dataset.sx;const q=inp.value.trim();
   if(!q){box.style.display='none';box.innerHTML='';return;}
-  const l=ganHembraLista(q,ex);const max=60;
+  const l=ganHembraLista(q,ex,sx);const max=60;
   const exacta=l.length===1&&String(l[0].cod).toLowerCase()===q.toLowerCase();
   if(exacta){box.style.display='none';box.innerHTML='';return;}
   box.innerHTML=l.length?l.slice(0,max).map((a,i)=>`<button type="button" class="gan-hb-op${i===0?' on':''}" data-cod="${esc(a.cod)}" onmousedown="event.preventDefault();ganHembraElegir('${id}',this.dataset.cod)"><b>${esc(a.cod)}</b><span>${esc(ganEdadTxt(a.nac))}${a.lote?' · '+esc(a.lote):''}${a.raza?' · '+esc(a.raza):''}</span></button>`).join('')
     +(l.length>max?`<div class="gan-hb-mas">${l.length-max} más · escribe más números para reducir</div>`:'')
-    :`<div class="gan-hb-mas">Ninguna hembra activa con ese número</div>`;
+    :`<div class="gan-hb-mas">${sx==='H'?'Ninguna hembra activa':'Ningún animal activo'} con ese número</div>`;
   box.style.display='';
 }
 function ganHembraElegir(id,cod){const inp=document.getElementById(id);if(!inp)return;inp.value=cod;ganHembraCerrar(id);inp.dispatchEvent(new Event('change'));}
