@@ -1045,6 +1045,14 @@ img{max-width:100%}
 </style>
 <style id="ganCSS">
 /* ===== Ganadería ===== */
+.gan-hb{grid-column:1/-1}
+.gan-hb-list{display:flex;flex-direction:column;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface2);margin-top:2px}
+.gan-hb-op{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:11px 13px;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.gan-hb-op:last-child{border-bottom:0}
+.gan-hb-op b{font-size:15px;min-width:58px}
+.gan-hb-op span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gan-hb-op:hover,.gan-hb-op.on{background:var(--surface)}
+.gan-hb-mas{padding:10px 13px;font-size:12px;color:var(--muted)}
 .gan-row{cursor:pointer}
 .gan-ck{width:17px;height:17px;accent-color:var(--green);cursor:pointer;vertical-align:middle}
 .gan-bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-left:3px solid var(--green)}
@@ -8877,8 +8885,8 @@ function ganCellFecha(v){
 }
 function ganParseRows(rows,hint){
   let h=-1,col={};
-  for(let i=0;i<Math.min(rows.length,40);i++){const r=rows[i]||[];const ks=r.map(c=>ganKey(ganCellStr(c)));const ci=ks.findIndex(k=>k==='codigo'||k==='cod'||k==='numero'||k==='id animal');
-    if(ci>=0){h=i;ks.forEach((k,j)=>{if(k==='codigo'||k==='cod'||k==='numero'||k==='id animal'){if(col.cod==null)col.cod=j;}else if(/chip|rfid|arete elec/.test(k))col.chip=j;else if(/nacimiento|f nac/.test(k))col.nac=j;else if(k==='lote'||/^lote /.test(k)||k==='potrero')col.lote=j;else if(/genero|sexo/.test(k))col.sexo=j;else if(/raza/.test(k))col.raza=j;else if(/madre/.test(k))col.madre=j;else if(/nombre/.test(k))col.nombre=j;});break;}}
+  for(let i=0;i<Math.min(rows.length,40);i++){const r=rows[i]||[];const ks=r.map(c=>ganKey(ganCellStr(c)));const ci=ks.findIndex(k=>k==='codigo'||k==='cod'||k==='numero'||k==='numero de animal'||k==='numero animal'||k==='n animal'||k==='id animal');
+    if(ci>=0){h=i;ks.forEach((k,j)=>{if(k==='codigo'||k==='cod'||k==='numero'||k==='numero de animal'||k==='numero animal'||k==='n animal'||k==='id animal'){if(col.cod==null)col.cod=j;}else if(/chip|rfid|arete elec/.test(k))col.chip=j;else if(/nacimiento|f nac/.test(k))col.nac=j;else if(k==='lote'||/^lote /.test(k)||k==='potrero')col.lote=j;else if(/genero|sexo/.test(k))col.sexo=j;else if(/raza/.test(k))col.raza=j;else if(/madre/.test(k))col.madre=j;else if(/nombre/.test(k))col.nombre=j;});break;}}
   if(h<0)return null;
   /* sin columna de género: lo toma del encabezado del reporte ("Filtros aplicados") o del nombre de la hoja / archivo */
   let sexoDef='';
@@ -8913,7 +8921,7 @@ const GAN_IC={
 function gic(n){return GAN_IC[n]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+GAN_IC[n]+'</svg>':ic(n);}
 function ganLoteOpts(sel,todos){return (todos?`<option value="">${todos}</option>`:'')+ganLotes().map(l=>`<option ${sel===l?'selected':''}>${esc(l)}</option>`).join('');}
 function ganEmpty(){
-  return `<div class="card"><div class="empty">${gic('cow')}<b>Aún no hay animales registrados</b>Sube el Excel que exportas de Control Ganadero (uno por lote o todo junto) y la app crea el inventario con código, chip, nacimiento, lote y género. También puedes agregarlos uno por uno.
+  return `<div class="card"><div class="empty">${gic('cow')}<b>Aún no hay animales registrados</b>Sube el Excel que exportas de Control Ganadero (uno por lote o todo junto) y la app crea el inventario con número de animal, chip, nacimiento, lote y género. También puedes agregarlos uno por uno.
    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn primary" onclick="ganImportPick()">${gic('upload')}Importar Excel</button><button class="btn" onclick="ganNuevo()">${ic('plus')}Agregar animal</button></div></div></div>`;
 }
 function ganKpis(){
@@ -8964,7 +8972,7 @@ function ganRenderLista(){
   const sel=[...ui.ganSel].filter(id=>ganById(id));ui.ganSel=new Set(sel);
   B.innerHTML=`
   <div class="filters">
-    <div class="search">${ic('search')}<input class="input" id="ganQ" placeholder="Buscar código, chip, raza…" value="${esc(ui.ganQ)}" oninput="ui.ganQ=this.value;ui.ganShow=60;ganRefreshLista()"></div>
+    <div class="search">${ic('search')}<input class="input" id="ganQ" placeholder="Buscar número, chip, raza…" value="${esc(ui.ganQ)}" oninput="ui.ganQ=this.value;ui.ganShow=60;ganRefreshLista()"></div>
     <div class="field"><label>Lote</label><select class="input" onchange="ui.ganLote=this.value;ui.ganShow=60;ganRenderLista()">${ganLoteOpts(ui.ganLote,'Todos')}</select></div>
     <div class="field"><label>Género</label><select class="input" onchange="ui.ganSexo=this.value;ganRenderLista()"><option value="">Todos</option><option value="H" ${ui.ganSexo==='H'?'selected':''}>Hembras</option><option value="M" ${ui.ganSexo==='M'?'selected':''}>Machos</option></select></div>
     <div class="field"><label>Edad</label><select class="input" onchange="ui.ganRango=this.value;ganRenderLista()"><option value="">Todas</option>${GAN_RANGOS.map((r,i)=>`<option value="${i}" ${ui.ganRango===String(i)?'selected':''}>${r.n}</option>`).join('')}<option value="-1" ${ui.ganRango==='-1'?'selected':''}>Sin fecha de nacimiento</option></select></div>
@@ -8972,7 +8980,7 @@ function ganRenderLista(){
   </div>
   <div id="ganBulk"></div>
   <div class="card"><div class="tablewrap" style="border:none"><table class="gan-tb">
-    <thead><tr><th style="width:34px"><input type="checkbox" class="gan-ck" onclick="ganSelAll(this.checked)" ${shown.length&&shown.every(a=>ui.ganSel.has(a.id))?'checked':''}></th><th>Código</th><th class="gan-sm-hide">Chip</th><th>Edad</th><th class="gan-sm-hide">Nacimiento</th><th>Género</th><th>Lote</th><th>Estado</th><th class="r gan-sm-hide">Último peso</th></tr></thead>
+    <thead><tr><th style="width:34px"><input type="checkbox" class="gan-ck" onclick="ganSelAll(this.checked)" ${shown.length&&shown.every(a=>ui.ganSel.has(a.id))?'checked':''}></th><th>N.º animal</th><th class="gan-sm-hide">Chip</th><th>Edad</th><th class="gan-sm-hide">Nacimiento</th><th>Género</th><th>Lote</th><th>Estado</th><th class="r gan-sm-hide">Último peso</th></tr></thead>
     <tbody id="ganTbody">${ganFilas(shown)}</tbody></table></div>
     <div id="ganMore">${ganMoreBtn(list.length)}</div></div>`;
   ganBulkBar();
@@ -9117,13 +9125,13 @@ function ganFormHTML(a,pfx){
   a=a||{};const lotes=ganLotes();
   const madre=a.madre?ganById(a.madre):null;
   return `<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-    <div class="field"><label>Código</label><input class="input" id="${pfx}_cod" value="${esc(a.cod||'')}"></div>
+    <div class="field"><label>Número de animal</label><input class="input" id="${pfx}_cod" value="${esc(a.cod||'')}"></div>
     <div class="field"><label>Chip</label><input class="input tnum" id="${pfx}_chip" inputmode="numeric" value="${esc(a.chip||'')}"></div>
     <div class="field"><label>Fecha de nacimiento</label><input class="input tnum" type="date" id="${pfx}_nac" value="${esc(a.nac||'')}"></div>
     <div class="field"><label>Género</label><select class="input" id="${pfx}_sexo"><option value="">—</option><option value="H" ${a.sexo==='H'?'selected':''}>Hembra</option><option value="M" ${a.sexo==='M'?'selected':''}>Macho</option></select></div>
     <div class="field"><label>Lote</label><input class="input" id="${pfx}_lote" list="${pfx}_lotes" value="${esc(a.lote||'')}"><datalist id="${pfx}_lotes">${lotes.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
-    <div class="field"><label>Raza</label><input class="input" id="${pfx}_raza" value="${esc(a.raza||'')}" placeholder="Opcional"></div>
-    <div class="field"><label>Madre (código)</label><input class="input" id="${pfx}_madre" value="${esc(madre?madre.cod:(a.madreCod||''))}" placeholder="Opcional"></div>
+    ${ganRazaHTML(pfx,a.raza)}
+    ${ganHembraHTML(pfx+'_madre',madre?madre.cod:(a.madreCod||''),{label:'Madre',exclude:a.id,placeholder:'Escribe el número'})}
     <div class="field"><label>Padre / toro</label><input class="input" id="${pfx}_padre" value="${esc(a.padre||'')}" placeholder="Opcional"></div>
     <div class="field full" style="grid-column:1/-1"><label>Notas</label><input class="input" id="${pfx}_notas" value="${esc(a.notas||'')}" placeholder="Opcional"></div>
   </div>`;
@@ -9131,11 +9139,12 @@ function ganFormHTML(a,pfx){
 function ganFormRead(pfx){
   const v=k=>{const e=document.getElementById(pfx+'_'+k);return e?e.value.trim():'';};
   const mc=v('madre');const m=mc?ganFindCod(mc):null;
-  return {cod:v('cod'),chip:v('chip').replace(/\s/g,''),nac:v('nac'),sexo:v('sexo'),lote:v('lote'),raza:v('raza'),padre:v('padre'),notas:v('notas'),madreCod:mc,madre:m&&m.sexo!=='M'?m.id:null};
+  const rs=v('razaSel');
+  return {cod:v('cod'),chip:v('chip').replace(/\s/g,''),nac:v('nac'),sexo:v('sexo'),lote:v('lote'),raza:rs==='__otra'?v('raza'):rs,padre:v('padre'),notas:v('notas'),madreCod:mc,madre:m&&m.sexo!=='M'?m.id:null};
 }
 function ganCodDup(cod,chip,exceptId){
   const c=String(cod).toLowerCase();
-  if(GAN.animales.some(x=>x.id!==exceptId&&x.estado==='A'&&String(x.cod).toLowerCase()===c))return 'Ya hay un animal activo con el código '+cod;
+  if(GAN.animales.some(x=>x.id!==exceptId&&x.estado==='A'&&String(x.cod).toLowerCase()===c))return 'Ya hay un animal activo con el número '+cod;
   if(chip&&GAN.animales.some(x=>x.id!==exceptId&&x.chip&&String(x.chip)===chip))return 'Ya hay un animal con el chip '+chip;
   return '';
 }
@@ -9143,8 +9152,8 @@ function ganNuevo(pre){
   pre=pre||{};if(!pre.lote)pre.lote=ui.ganLote||'';
   showModal('Nuevo animal',ganFormHTML(pre,'gn')+`<div class="field" style="margin-top:12px"><label>Origen</label><select class="input" id="gn_origen"><option>Nacido en la finca</option><option>Comprado</option><option>Otro</option></select></div>`,
    [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Guardar animal',cls:'btn primary',fn:async()=>{
-     const d=ganFormRead('gn');if(!d.cod){toast('Escribe el código del animal');return;}if(!d.sexo){toast('Elige el género');return;}
-     const dup=ganCodDup(d.cod,d.chip,null);if(dup){toast(dup);return;}if(d.madreCod&&!d.madre){toast('No encontré una hembra con el código '+d.madreCod);return;}
+     const d=ganFormRead('gn');if(!d.cod){toast('Escribe el número del animal');return;}if(!d.sexo){toast('Elige el género');return;}
+     const dup=ganCodDup(d.cod,d.chip,null);if(dup){toast(dup);return;}if(d.madreCod&&!d.madre){toast('No encontré una hembra con el número '+d.madreCod);return;}
      const a={id:ganNewId(),cod:d.cod,chip:d.chip,nac:d.nac,sexo:d.sexo,lote:d.lote,raza:d.raza,madre:d.madre,padre:d.padre,notas:d.notas,origen:document.getElementById('gn_origen').value,estado:'A'};
      GAN.animales.push(a);if(a.lote&&!GAN.lotes.includes(a.lote))GAN.lotes.push(a.lote);await ganSave();closeModal();render();toast('Animal '+a.cod+' agregado');}}]);
 }
@@ -9195,8 +9204,8 @@ function ganFicha(id){
    ${ev.length?`<div class="gan-tl">${ev.map(e=>`<div class="gan-tl-it"><span class="tnum">${fmtFecha(e.f)}</span><div>${ganEvTexto(e,id)}</div>${(e.a===id&&e.t!=='parto')||(e.t==='san')?`<button class="iconbtn" title="Eliminar" onclick="ganEvDel(${e.id},${id})">${ic('trash')}</button>`:''}</div>`).join('')}</div>`:'<p style="color:var(--muted)">Sin eventos registrados.</p>'}
    <div style="margin-top:18px;text-align:right"><button class="btn sm ghost" style="color:var(--red)" onclick="ganDelAnimal(${id})">${ic('trash')}Eliminar animal</button></div>`;
   showModal(`Animal ${esc(a.cod)}`,body,[{label:'Cerrar',cls:'btn',fn:closeModal},{label:'Guardar cambios',cls:'btn primary',fn:async()=>{
-    const d=ganFormRead('gf');if(!d.cod){toast('Escribe el código del animal');return;}
-    const dup=ganCodDup(d.cod,d.chip,id);if(dup){toast(dup);return;}if(d.madreCod&&!d.madre){toast('No encontré una hembra con el código '+d.madreCod);return;}
+    const d=ganFormRead('gf');if(!d.cod){toast('Escribe el número del animal');return;}
+    const dup=ganCodDup(d.cod,d.chip,id);if(dup){toast(dup);return;}if(d.madreCod&&!d.madre){toast('No encontré una hembra con el número '+d.madreCod);return;}
     if(d.madre===id){toast('Un animal no puede ser su propia madre');return;}
     if((a.lote||'')!==d.lote)GAN.eventos.push({id:ganNewId(),t:'tras',a:id,f:ganHoy(),de:a.lote||'',para:d.lote});
     Object.assign(a,{cod:d.cod,chip:d.chip,nac:d.nac,sexo:d.sexo,lote:d.lote,raza:d.raza,madre:d.madre,padre:d.padre,notas:d.notas});
@@ -9254,7 +9263,7 @@ function ganImportPlan(rows){
     let a=null;if(r.chip)a=GAN.animales.find(x=>x.chip&&String(x.chip)===r.chip&&!usados.has(x.id));
     if(!a)a=GAN.animales.find(x=>String(x.cod)===r.cod&&!usados.has(x.id)&&(!r.chip||!x.chip||String(x.chip)===r.chip));
     if(!a){plan.nuevos.push(r);return;}usados.add(a.id);
-    const ch=[];if(r.lote&&r.lote!==(a.lote||''))ch.push('lote');if(r.nac&&r.nac!==(a.nac||''))ch.push('nacimiento');if(r.sexo&&r.sexo!==a.sexo)ch.push('género');if(r.chip&&r.chip!==(a.chip||''))ch.push('chip');if(r.cod!==String(a.cod))ch.push('código');if(r.raza&&r.raza!==(a.raza||''))ch.push('raza');if(r.madre&&!a.madre&&r.madre!==(a.madreCod||''))ch.push('madre');
+    const ch=[];if(r.lote&&r.lote!==(a.lote||''))ch.push('lote');if(r.nac&&r.nac!==(a.nac||''))ch.push('nacimiento');if(r.sexo&&r.sexo!==a.sexo)ch.push('género');if(r.chip&&r.chip!==(a.chip||''))ch.push('chip');if(r.cod!==String(a.cod))ch.push('número');if(r.raza&&r.raza!==(a.raza||''))ch.push('raza');if(r.madre&&!a.madre&&r.madre!==(a.madreCod||''))ch.push('madre');
     if(a.estado!=='A')plan.reactiva.push({a,r});
     if(ch.length)plan.cambios.push({a,r,ch});else plan.iguales.push({a,r});
   });
@@ -9302,7 +9311,7 @@ function ganPickHTML(pfx,opts){
   opts=opts||{};const ids=opts.ids||[];const modo=ids.length||opts.modo==='cod'?'cod':'lote';
   const codes=ids.map(id=>{const a=ganById(id);return a?a.cod:'';}).filter(Boolean).join(', ');
   return `<div class="gan-pick" id="${pfx}_pick" data-modo="${modo}">
-    <div class="seg" style="margin-bottom:10px"><button type="button" class="seg-btn ${modo==='lote'?'on':''}" onclick="ganPickModo('${pfx}','lote')">Por lote</button><button type="button" class="seg-btn ${modo==='cod'?'on':''}" onclick="ganPickModo('${pfx}','cod')">Por código</button></div>
+    <div class="seg" style="margin-bottom:10px"><button type="button" class="seg-btn ${modo==='lote'?'on':''}" onclick="ganPickModo('${pfx}','lote')">Por lote</button><button type="button" class="seg-btn ${modo==='cod'?'on':''}" onclick="ganPickModo('${pfx}','cod')">Por número</button></div>
     <div class="gan-pick-lote" style="${modo==='lote'?'':'display:none'}">
       <div class="gan-lotechk">${ganLotes().map(l=>`<label><input type="checkbox" value="${esc(l)}" onchange="ganPickUpd('${pfx}')"><span>${esc(l)} <i>${ganActivos().filter(a=>a.lote===l).length}</i></span></label>`).join('')}</div>
       <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:10px">
@@ -9312,7 +9321,7 @@ function ganPickHTML(pfx,opts){
       </div>
     </div>
     <div class="gan-pick-cod" style="${modo==='cod'?'':'display:none'}">
-      <textarea class="input" id="${pfx}_cods" rows="3" oninput="ganPickUpd('${pfx}')" placeholder="Códigos o chips separados por coma, espacio o renglón">${esc(codes)}</textarea>
+      <textarea class="input" id="${pfx}_cods" rows="3" oninput="ganPickUpd('${pfx}')" placeholder="Números o chips separados por coma, espacio o renglón">${esc(codes)}</textarea>
     </div>
     <div class="gan-pick-res" id="${pfx}_res"></div>
   </div>`;
@@ -9368,16 +9377,63 @@ function renderGanRep(){
     ${prox.length?prox.slice(0,40).map(x=>{const d=ganDiasEntre(ganHoy(),x.r.fpp);return `<tr class="gan-row" onclick="ganFicha(${x.a.id})"><td><b>${esc(x.a.cod)}</b></td><td>${esc(x.a.lote||'—')}</td><td>${esc(x.r.lbl)}</td><td class="tnum">${fmtFecha(x.r.fpp)}</td><td class="r tnum" style="color:${d<0?'var(--red)':d<=30?'var(--amber)':'inherit'}">${d<0?'hace '+(-d)+' d':d+' d'}</td></tr>`;}).join(''):'<tr><td colspan="5" style="padding:16px;color:var(--muted)">Registra servicios o palpaciones para ver los partos esperados.</td></tr>'}
    </tbody></table></div></div>
    <div class="sec-title">${gic('heart')}Hembras de vientre<span class="ln"></span></div>
-   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>Código</th><th>Lote</th><th class="gan-sm-hide">Edad</th><th>Estado</th><th class="r">Partos</th><th class="gan-sm-hide">Último parto</th><th class="r gan-sm-hide">Días abiertos</th></tr></thead><tbody>
+   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>N.º animal</th><th>Lote</th><th class="gan-sm-hide">Edad</th><th>Estado</th><th class="r">Partos</th><th class="gan-sm-hide">Último parto</th><th class="r gan-sm-hide">Días abiertos</th></tr></thead><tbody>
     ${filas.length?filas.map(({a,r})=>`<tr class="gan-row" onclick="ganFicha(${a.id})"><td><b>${esc(a.cod)}</b></td><td>${esc(a.lote||'—')}</td><td class="gan-sm-hide tnum">${ganEdadTxt(a.nac)}</td><td>${ganEstadoChip(a)||'<span style="color:var(--muted)">Sin datos</span>'}</td><td class="r tnum">${r.partos}</td><td class="gan-sm-hide tnum">${fmtFecha(r.ultParto)}</td><td class="r tnum gan-sm-hide">${r.abiertos!=null?r.abiertos:'—'}</td></tr>`).join(''):'<tr><td colspan="7" style="padding:16px;color:var(--muted)">No hay hembras de vientre en este lote.</td></tr>'}
    </tbody></table></div></div>`;
+}
+/* ----- Raza: opciones (las de la finca primero) ----- */
+const GAN_RAZAS_FINCA=['Brahman rojo','Brahman','Bon'];
+const GAN_RAZAS_COMUNES=['Gyr','Normando','Romosinuano','Holstein','Simmental'];
+function ganRazaOpts(){
+  const usadas=[...new Set(GAN.animales.map(a=>a.raza).filter(Boolean))].filter(r=>!GAN_RAZAS_FINCA.includes(r)&&!GAN_RAZAS_COMUNES.includes(r)).sort((a,b)=>a.localeCompare(b,'es'));
+  return [...GAN_RAZAS_FINCA,...usadas,...GAN_RAZAS_COMUNES];
+}
+function ganRazaHTML(pfx,val){
+  const ops=ganRazaOpts();const otra=!!val&&!ops.includes(val);
+  return `<div class="field"><label>Raza</label><select class="input" id="${pfx}_razaSel" onchange="ganRazaSel('${pfx}')"><option value="">—</option>${ops.map(r=>`<option ${val===r?'selected':''}>${esc(r)}</option>`).join('')}<option value="__otra" ${otra?'selected':''}>Otra…</option></select>
+    <input class="input" id="${pfx}_raza" value="${otra?esc(val):''}" placeholder="Escribe la raza" style="${otra?'':'display:none'}"></div>`;
+}
+function ganRazaSel(pfx){const sel=document.getElementById(pfx+'_razaSel'),inp=document.getElementById(pfx+'_raza');if(!sel||!inp)return;const o=sel.value==='__otra';inp.style.display=o?'':'none';if(o)inp.focus();}
+
+/* ----- Buscador de hembras por número: al escribir se despliegan las que coinciden ----- */
+function ganHembraHTML(id,val,o){
+  o=o||{};
+  return `<div class="field gan-hb"><label>${o.label||'Hembra'}</label><input class="input tnum" id="${id}" value="${esc(val||'')}" placeholder="${o.placeholder||'Escribe el número'}" autocomplete="off" inputmode="search" data-ex="${o.exclude!=null?o.exclude:''}" oninput="ganHembraSug('${id}')" onfocus="ganHembraSug('${id}')" onblur="setTimeout(()=>ganHembraCerrar('${id}'),180)" onkeydown="ganHembraTecla(event,'${id}')"><div class="gan-hb-list" id="${id}_list" style="display:none"></div></div>`;
+}
+function ganHembraLista(q,ex){
+  q=String(q||'').trim().toLowerCase();if(!q)return [];
+  const hs=ganActivos().filter(a=>a.sexo==='H'&&a.id!==ex);const pre=[],con=[];
+  hs.forEach(a=>{const c=String(a.cod).toLowerCase(),ch=String(a.chip||'');if(c.startsWith(q))pre.push(a);else if(c.includes(q)||(q.length>=4&&ch.includes(q)))con.push(a);});
+  pre.sort((a,b)=>String(a.cod).length-String(b.cod).length||ganCmpCod(a,b));con.sort(ganCmpCod);
+  return pre.concat(con);
+}
+function ganHembraSug(id){
+  const inp=document.getElementById(id),box=document.getElementById(id+'_list');if(!inp||!box)return;
+  const ex=inp.dataset.ex===''?null:+inp.dataset.ex;const q=inp.value.trim();
+  if(!q){box.style.display='none';box.innerHTML='';return;}
+  const l=ganHembraLista(q,ex);const max=60;
+  const exacta=l.length===1&&String(l[0].cod).toLowerCase()===q.toLowerCase();
+  if(exacta){box.style.display='none';box.innerHTML='';return;}
+  box.innerHTML=l.length?l.slice(0,max).map((a,i)=>`<button type="button" class="gan-hb-op${i===0?' on':''}" data-cod="${esc(a.cod)}" onmousedown="event.preventDefault();ganHembraElegir('${id}',this.dataset.cod)"><b>${esc(a.cod)}</b><span>${esc(ganEdadTxt(a.nac))}${a.lote?' · '+esc(a.lote):''}${a.raza?' · '+esc(a.raza):''}</span></button>`).join('')
+    +(l.length>max?`<div class="gan-hb-mas">${l.length-max} más · escribe más números para reducir</div>`:'')
+    :`<div class="gan-hb-mas">Ninguna hembra activa con ese número</div>`;
+  box.style.display='';
+}
+function ganHembraElegir(id,cod){const inp=document.getElementById(id);if(!inp)return;inp.value=cod;ganHembraCerrar(id);inp.dispatchEvent(new Event('change'));}
+function ganHembraCerrar(id){const box=document.getElementById(id+'_list');if(box){box.style.display='none';}}
+function ganHembraTecla(e,id){
+  const box=document.getElementById(id+'_list');if(!box||box.style.display==='none')return;
+  const ops=[...box.querySelectorAll('.gan-hb-op')];if(!ops.length)return;let i=ops.findIndex(b=>b.classList.contains('on'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ops[i]&&ops[i].classList.remove('on');i=e.key==='ArrowDown'?Math.min(ops.length-1,i+1):Math.max(0,i-1);ops[i].classList.add('on');ops[i].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();if(ops[i])ganHembraElegir(id,ops[i].dataset.cod);}
+  else if(e.key==='Escape'){ganHembraCerrar(id);}
 }
 function ganHembrasDL(id){return `<datalist id="${id}">${ganActivos().filter(a=>a.sexo==='H').sort(ganCmpCod).map(a=>`<option value="${esc(a.cod)}">${esc(a.lote||'')}</option>`).join('')}</datalist>`;}
 function ganRepModal(o){
   o=o||{};const a=o.a?ganById(o.a):null;const t=o.t||'serv';
   const body=`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
      <div class="field"><label>Evento</label><select class="input" id="gr_t" onchange="ganRepTipo()"><option value="serv" ${t==='serv'?'selected':''}>Servicio (monta o inseminación)</option><option value="palp" ${t==='palp'?'selected':''}>Palpación</option><option value="parto" ${t==='parto'?'selected':''}>Parto</option><option value="abor" ${t==='abor'?'selected':''}>Aborto</option></select></div>
-     <div class="field"><label>Hembra (código)</label><input class="input" id="gr_a" list="gr_al" value="${a?esc(a.cod):''}" placeholder="Código o chip">${ganHembrasDL('gr_al')}</div>
+     ${ganHembraHTML('gr_a',a?a.cod:'',{label:'Hembra',placeholder:'Número o chip'})}
      <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="gr_f" value="${ganHoy()}"></div>
    </div>
    <div class="form-grid gr-x" data-t="serv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
@@ -9389,7 +9445,7 @@ function ganRepModal(o){
      <div class="field"><label>Meses de preñez</label><input class="input tnum" type="number" min="0" max="9.5" step="0.5" id="gr_mes" placeholder="Opcional"></div>
    </div>
    <div class="form-grid gr-x" data-t="parto" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
-     <div class="field"><label>Código de la cría</label><input class="input" id="gr_cc" placeholder="Ej.: ${ganSugCod()}"></div>
+     <div class="field"><label>Número de la cría</label><input class="input" id="gr_cc" placeholder="Ej.: ${ganSugCod()}"></div>
      <div class="field"><label>Género de la cría</label><select class="input" id="gr_cs"><option value="">—</option><option value="H">Hembra</option><option value="M">Macho</option></select></div>
      <div class="field"><label>Chip de la cría</label><input class="input tnum" id="gr_cchip" placeholder="Opcional"></div>
      <div class="field"><label>Peso al nacer (kg)</label><input class="input tnum" type="number" min="0" step="0.1" id="gr_ckg" placeholder="Opcional"></div>
@@ -9403,7 +9459,7 @@ function ganSugCod(){const nums=GAN.animales.map(a=>String(a.cod)).filter(c=>/^\
 function ganRepTipo(){const t=document.getElementById('gr_t').value;document.querySelectorAll('.gr-x').forEach(el=>el.style.display=el.dataset.t===t?'':'none');}
 async function ganRepSave(){
   const t=document.getElementById('gr_t').value;const a=ganFindCod(document.getElementById('gr_a').value);const f=document.getElementById('gr_f').value||ganHoy();
-  if(!a||a.sexo!=='H'){toast('Escribe el código de una hembra de la finca');return;}
+  if(!a||a.sexo!=='H'){toast('Escribe el número de una hembra de la finca');return;}
   const ev={id:ganNewId(),t,a:a.id,f};
   if(t==='serv'){ev.tipo=document.getElementById('gr_st').value;ev.toro=document.getElementById('gr_toro').value.trim();}
   if(t==='palp'){ev.res=document.getElementById('gr_res').value;const m=+document.getElementById('gr_mes').value||0;if(m)ev.meses=m;}
@@ -9412,7 +9468,7 @@ async function ganRepSave(){
     const muerta=document.getElementById('gr_muerta').checked;const cc=document.getElementById('gr_cc').value.trim();const cs=document.getElementById('gr_cs').value;const chip=document.getElementById('gr_cchip').value.replace(/\s/g,'');const kg=+document.getElementById('gr_ckg').value||0;
     ev.sexo=cs;
     if(muerta){ev.nota='Cría nació muerta';}
-    else{if(!cc){toast('Escribe el código de la cría');return;}if(!cs){toast('Elige el género de la cría');return;}const dup=ganCodDup(cc,chip,null);if(dup){toast(dup);return;}
+    else{if(!cc){toast('Escribe el número de la cría');return;}if(!cs){toast('Elige el género de la cría');return;}const dup=ganCodDup(cc,chip,null);if(dup){toast(dup);return;}
       const c={id:ganNewId(),cod:cc,chip,nac:f,sexo:cs,lote:a.lote||'',raza:a.raza||'',madre:a.id,padre:'',notas:'',origen:'Nacido en la finca',estado:'A'};GAN.animales.push(c);ev.cria=c.id;
       if(kg)GAN.eventos.push({id:ganNewId(),t:'peso',a:c.id,f,kg});}
   }
@@ -9499,7 +9555,7 @@ function ganSanModal(o){
     const int=+document.getElementById('gs_int').value||0;const c=document.getElementById('gs_costo');
     const ev={id:ganNewId(),t:'san',as:ids,f,cat:document.getElementById('gs_cat').value,prod,dosis:document.getElementById('gs_dosis').value.trim(),retiro:+document.getElementById('gs_ret').value||0,costo:+(c.dataset.raw||String(c.value).replace(/[^\d]/g,''))||0,nota:document.getElementById('gs_nota').value.trim()};
     if(int>0)ev.prox=ganAddDias(f,int);
-    GAN.eventos.push(ev);await ganSave();closeModal();ui.ganSel.clear();render();toast(`${prod}: ${ids.length} animal(es)`+(bad.length?` · ${bad.length} código(s) no encontrados`:''));}}]);
+    GAN.eventos.push(ev);await ganSave();closeModal();ui.ganSel.clear();render();toast(`${prod}: ${ids.length} animal(es)`+(bad.length?` · ${bad.length} número(s) no encontrados`:''));}}]);
   ganPickUpd('gs');
 }
 function ganSanListo(id){const e=GAN.eventos.find(x=>x.id===id);if(!e)return;confirmModal('Quitar de próximas',`<b>${esc(e.prod)}</b> ya no aparecerá en próximas aplicaciones.`,async()=>{e.listo=1;await ganSave();closeModal();render();});}
@@ -9528,7 +9584,7 @@ function ganRenderPesos(){
      <div class="card kpi"><div class="lab">Peso promedio</div><div class="val tnum">${rec.length?ganNum(prom)+' kg':'—'}</div></div>
      <div class="card kpi"><div class="lab">Ganancia diaria prom.</div><div class="val tnum">${gdp!=null?Math.round(gdp)+' g':'—'}</div><div class="meta">entre los dos últimos pesajes</div></div>
    </div>
-   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>Código</th><th>Lote</th><th class="gan-sm-hide">Edad</th><th class="r">Último peso</th><th class="gan-sm-hide">Fecha</th><th class="r gan-sm-hide">Anterior</th><th class="r">g/día</th></tr></thead><tbody>
+   <div class="card"><div class="tablewrap" style="border:none"><table><thead><tr><th>N.º animal</th><th>Lote</th><th class="gan-sm-hide">Edad</th><th class="r">Último peso</th><th class="gan-sm-hide">Fecha</th><th class="r gan-sm-hide">Anterior</th><th class="r">g/día</th></tr></thead><tbody>
     ${rows.length?rows.map(({a,p})=>{const u=p[p.length-1],v=p.length>1?p[p.length-2]:null;const g=ganGDP(a.id);return `<tr class="gan-row" onclick="ganFicha(${a.id})"><td><b>${esc(a.cod)}</b></td><td>${esc(a.lote||'—')}</td><td class="gan-sm-hide tnum">${ganEdadTxt(a.nac)}</td><td class="r tnum"><b>${ganNum(u.kg)} kg</b></td><td class="gan-sm-hide tnum">${fmtFecha(u.f)}</td><td class="r tnum gan-sm-hide">${v?ganNum(v.kg)+' kg':'—'}</td><td class="r tnum" style="color:${g!=null&&g<0?'var(--red)':'inherit'}">${g!=null?Math.round(g):'—'}</td></tr>`;}).join(''):'<tr><td colspan="7" style="padding:16px;color:var(--muted)">Aún no hay pesajes. Usa “Pesaje por lote” para registrar todo el lote de una vez.</td></tr>'}
    </tbody></table></div></div>`;
 }
@@ -9553,7 +9609,7 @@ function ganPesajeLote(){
 function ganPesajeRows(keep){
   const box=document.getElementById('gpl_rows');const prev={};if(keep)box.querySelectorAll('input[data-id]').forEach(i=>prev[i.dataset.id]=i.value);
   const l=document.getElementById('gpl_l').value;const as=ganActivos().filter(a=>a.lote===l).sort(ganCmpCod);
-  box.innerHTML=as.length?`<div class="tablewrap"><table><thead><tr><th>Código</th><th class="gan-sm-hide">Edad</th><th class="r">Anterior</th><th>Peso hoy (kg)</th><th class="r">g/día</th></tr></thead><tbody>${as.map(a=>{const u=ganUltPeso(a.id);return `<tr><td><b>${esc(a.cod)}</b> <span style="color:var(--muted)">${a.sexo||''}</span></td><td class="gan-sm-hide tnum">${ganEdadTxt(a.nac)}</td><td class="r tnum">${u?ganNum(u.kg):'—'}</td>
+  box.innerHTML=as.length?`<div class="tablewrap"><table><thead><tr><th>N.º animal</th><th class="gan-sm-hide">Edad</th><th class="r">Anterior</th><th>Peso hoy (kg)</th><th class="r">g/día</th></tr></thead><tbody>${as.map(a=>{const u=ganUltPeso(a.id);return `<tr><td><b>${esc(a.cod)}</b> <span style="color:var(--muted)">${a.sexo||''}</span></td><td class="gan-sm-hide tnum">${ganEdadTxt(a.nac)}</td><td class="r tnum">${u?ganNum(u.kg):'—'}</td>
     <td><input class="input tnum" style="width:100px" inputmode="decimal" data-id="${a.id}" data-prev="${u?u.kg:''}" data-pf="${u?u.f:''}" value="${esc(prev[a.id]||'')}" oninput="ganPesGdp(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();const all=[...document.querySelectorAll('#gpl_rows input[data-id]')];const n=all[all.indexOf(this)+1];if(n)n.focus();}"></td><td class="r tnum gpl-g">—</td></tr>`;}).join('')}</tbody></table></div>`:'<p style="color:var(--muted)">Este lote no tiene animales.</p>';
   box.querySelectorAll('input[data-id]').forEach(i=>{if(i.value)ganPesGdp(i);});
 }
@@ -9623,7 +9679,7 @@ function ganVentaTot(){
 function ganEntradaModal(){
   const cats=CFG.catEgresos||[];const catDef=cats.find(c=>/compra.*ganad|ganad.*compra/i.test(c))||'__nueva';
   const lotes=ganLotes();
-  const fila=()=>`<div class="gan-ent-row"><input class="input" placeholder="Código" data-k="cod"><select class="input" data-k="sexo"><option value="">Género</option><option value="H">Hembra</option><option value="M">Macho</option></select><input class="input tnum" type="date" data-k="nac" title="Nacimiento"><input class="input tnum" placeholder="Chip (opc.)" data-k="chip"></div>`;
+  const fila=()=>`<div class="gan-ent-row"><input class="input" placeholder="N.º animal" data-k="cod"><select class="input" data-k="sexo"><option value="">Género</option><option value="H">Hembra</option><option value="M">Macho</option></select><input class="input tnum" type="date" data-k="nac" title="Nacimiento"><input class="input tnum" placeholder="Chip (opc.)" data-k="chip"></div>`;
   ui._ganEntFila=fila;
   const body=`<div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
      <div class="field"><label>Fecha</label><input class="input tnum" type="date" id="ge_f" value="${ganHoy()}"></div>
@@ -9642,9 +9698,9 @@ function ganEntradaModal(){
     const f=document.getElementById('ge_f').value||ganHoy();const lote=document.getElementById('ge_l').value.trim();const quien=document.getElementById('ge_q').value.trim();
     const nuevos=[];let err='';
     document.querySelectorAll('#ge_rows .gan-ent-row').forEach(r=>{const g=k=>r.querySelector(`[data-k="${k}"]`).value.trim();const cod=g('cod');if(!cod)return;
-      if(!g('sexo')){err='Elige el género de '+cod;return;}const dup=ganCodDup(cod,g('chip'),null)||(nuevos.some(n=>n.cod.toLowerCase()===cod.toLowerCase())?'Código repetido: '+cod:'');if(dup){err=dup;return;}
+      if(!g('sexo')){err='Elige el género de '+cod;return;}const dup=ganCodDup(cod,g('chip'),null)||(nuevos.some(n=>n.cod.toLowerCase()===cod.toLowerCase())?'Número repetido: '+cod:'');if(dup){err=dup;return;}
       nuevos.push({id:ganNewId(),cod,chip:g('chip').replace(/\s/g,''),nac:g('nac'),sexo:g('sexo'),lote,raza:'',madre:null,padre:'',notas:'',origen:'Comprado',estado:'A'});});
-    if(err){toast(err);return;}if(!nuevos.length){toast('Escribe al menos un código');return;}
+    if(err){toast(err);return;}if(!nuevos.length){toast('Escribe al menos un número de animal');return;}
     const vEl=document.getElementById('ge_val');const val=+(vEl.dataset.raw||String(vEl.value).replace(/[^\d]/g,''))||0;
     const ev={id:ganNewId(),t:'ent',as:nuevos.map(a=>a.id),f,quien,total:val};
     if(val>0&&document.getElementById('ge_mov').checked){let cat=document.getElementById('ge_cat').value;if(cat==='__nueva'){cat='Compra de ganado';if(!CFG.catEgresos.includes(cat)){CFG.catEgresos.push(cat);await persistCfg();}}
