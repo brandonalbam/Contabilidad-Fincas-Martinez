@@ -1234,6 +1234,90 @@ table.gan-edad tr.gan-tot td{border-top:2px solid var(--line)}
 .gan-ls-it.nuevo{border-top:0;border-bottom:1px solid var(--line);color:var(--green-bright,var(--green));border-radius:8px 8px 0 0}
 .gan-ls-vacio{padding:12px;color:var(--muted);font-size:13px}
 </style>
+<style id="ganCSS4">
+/* ===== Ganadería: pasaporte del animal ===== */
+.gan-pp{position:relative;overflow:hidden;border-radius:18px;margin:-2px 0 16px;color:#eef4ee;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(212,175,55,.13),transparent 55%),
+    repeating-radial-gradient(circle at 18% 30%,rgba(255,255,255,.028) 0 2px,transparent 2px 9px),
+    linear-gradient(150deg,#1b4a33 0%,#123425 48%,#0c2219 100%);
+  border:1px solid rgba(212,175,55,.35);box-shadow:0 14px 38px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+.gan-pp-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(212,175,55,.28);background:rgba(0,0,0,.18)}
+.gan-pp-top img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.gan-pp-top div{flex:1;min-width:0;line-height:1.2}
+.gan-pp-top span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#d8b75a}
+.gan-pp-top b{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:17px;color:#fff}
+.gan-pp-st{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.gan-pp-st.ok{background:rgba(76,175,110,.2);color:#8be0a8;border:1px solid rgba(139,224,168,.35)}
+.gan-pp-st.v{background:rgba(212,175,55,.18);color:#e8c96a;border:1px solid rgba(232,201,106,.35)}
+.gan-pp-st.m{background:rgba(220,90,80,.18);color:#f2958c;border:1px solid rgba(242,149,140,.35)}
+.gan-pp-main{display:flex;gap:18px;align-items:center;padding:18px 16px 14px}
+.gan-pp-foto{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
+.gan-pp .gan-av-box{width:112px;height:112px}
+.gan-pp .gan-av{width:112px;height:112px;border:3px solid #d8b75a;background:rgba(0,0,0,.25)}
+.gan-pp .gan-av-cam{border-color:#123425;width:36px;height:36px}
+.gan-pp .gan-av-hint{font-size:11.5px}
+.gan-pp .gan-av-hint .linkbtn{color:#d8b75a}
+.gan-pp-id{flex:1;min-width:0}
+.gan-pp-l{display:block;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(216,183,90,.9)}
+.gan-pp-num{font-size:40px;font-weight:800;line-height:1.05;color:#fff;letter-spacing:-.01em;margin:2px 0 8px;word-break:break-all}
+.gan-pp-chip{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:15px;letter-spacing:.04em;color:#e9f1ea;margin-top:2px;word-break:break-all}
+.gan-pp-chip i{font-family:inherit;font-style:normal;color:rgba(255,255,255,.45);font-size:13px}
+.gan-pp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gan-pp-sx{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.gan-pp-sx.h{color:#f3b2cf;border-color:rgba(243,178,207,.35);background:rgba(243,178,207,.1)}
+.gan-pp-sx.m{color:#9cc8f5;border-color:rgba(156,200,245,.35);background:rgba(156,200,245,.1)}
+.gan-pp-sx.r{color:#8be0a8;border-color:rgba(139,224,168,.35);background:rgba(139,224,168,.1)}
+.gan-pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(212,175,55,.18);border-top:1px solid rgba(212,175,55,.22);border-bottom:1px solid rgba(212,175,55,.22)}
+.gan-pp-f{background:#11301f;padding:11px 14px;min-width:0}
+.gan-pp-f span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:rgba(216,183,90,.85);margin-bottom:3px}
+.gan-pp-f b{display:block;font-size:15px;color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gan-pp-f i{display:block;font-style:normal;font-size:11.5px;color:rgba(233,241,234,.6);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gan-pp-f.big b{font-size:17px;color:#8be0a8}
+.gan-pp-link{cursor:pointer}
+.gan-pp-link:hover{background:#163a27}
+.gan-pp-mom{display:flex;align-items:center;gap:8px}
+.gan-av-mini{width:30px!important;height:30px!important;border-width:2px!important;border-radius:50%;overflow:hidden;flex-shrink:0;box-shadow:none!important;cursor:inherit}
+.gan-av.gan-av-mini{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.gan-av-mini .gan-av-ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.gan-pp .gan-av-mini .gan-av-ph svg{width:18px;height:18px}
+.gan-pp-hijos{padding:14px 16px 4px}
+.gan-pp-kids{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:thin}
+.gan-pp-kid{display:flex;align-items:center;gap:9px;flex-shrink:0;min-width:150px;padding:8px 12px 8px 8px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);cursor:pointer}
+.gan-pp-kid:hover{border-color:rgba(216,183,90,.5)}
+.gan-pp-kid .gan-av-mini{width:40px!important;height:40px!important;border-color:#d8b75a!important}
+.gan-pp-kid b{display:block;font-size:15px;color:#fff}
+.gan-pp-kid span{display:block;font-size:11.5px;color:rgba(233,241,234,.7);white-space:nowrap}
+.gan-pp-kid em{display:block;font-style:normal;font-size:11px;color:#e8c96a}
+.gan-pp-mrz{font-family:'OCR B','OCR-B','SFMono-Regular',Menlo,Consolas,monospace;font-size:11px;letter-spacing:.18em;line-height:1.6;color:rgba(233,241,234,.42);padding:10px 16px 12px;background:rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;text-overflow:clip;user-select:none}
+.gan-pp-edit{border:1px solid var(--line);border-radius:12px;margin-top:4px}
+.gan-pp-edit>summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.gan-pp-edit>summary::-webkit-details-marker{display:none}
+.gan-pp-edit>summary::after{content:'+';font-size:20px;color:var(--muted);font-weight:400}
+.gan-pp-edit[open]>summary::after{content:'−'}
+.gan-pp-edit>.form-grid{padding:0 16px 16px}
+@media (max-width:560px){
+  .gan-pp-top{padding:10px 12px;gap:8px}
+  .gan-pp-top img{width:26px;height:26px}
+  .gan-pp-top span{font-size:8.5px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gan-pp-top b{font-size:15px;white-space:nowrap}
+  .gan-pp-st{font-size:9.5px;padding:4px 8px}
+  .gan-pp-main{gap:12px;padding:14px 12px 12px}
+  .gan-pp .gan-av-box,.gan-pp .gan-av{width:88px;height:88px}
+  .gan-pp .gan-av-cam{width:32px;height:32px}
+  .gan-pp .gan-av-cam svg{width:16px;height:16px}
+  .gan-pp-l{font-size:9px;letter-spacing:.1em}
+  .gan-pp-num{font-size:30px;margin-bottom:6px}
+  .gan-pp-chip{font-size:12.5px;letter-spacing:.02em}
+  .gan-pp-tags{gap:5px;margin-top:8px}
+  .gan-pp-sx{font-size:11px;padding:3px 8px}
+  .gan-pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gan-pp-f{padding:10px 12px}
+  .gan-pp-f b{white-space:normal;font-size:14px;line-height:1.25}
+  .gan-pp-f.big b{font-size:16px}
+  .gan-pp-hijos{padding:12px 12px 2px}
+  .gan-pp-mrz{font-size:9px;letter-spacing:.1em;padding:8px 12px 10px}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -9312,14 +9396,7 @@ function ganFicha(id){
   const pill=(l,v)=>`<div class="gan-pill"><span>${l}</span><b>${v}</b></div>`;
   const act=a.estado==='A';
   const body=`
-   ${ganFotoHTML(a)}
-   <div class="gan-pills">
-     ${pill('Edad',ganEdadTxt(a.nac))}${pill('Género',ganSexoTxt(a.sexo))}${pill('Lote',esc(a.lote||'—'))}
-     ${pill('Estado',a.estado==='A'?'En la finca':a.estado==='V'?'Vendido':'Muerto')}
-     ${r&&r.st?pill('Reproducción',esc(r.lbl)+(r.fpp?' · parto '+fmtFecha(r.fpp):'')):''}
-     ${p?pill('Último peso',ganNum(p.kg)+' kg'+(g!=null?' · '+Math.round(g)+' g/día':'')):''}
-     ${madre?pill('Madre',`<a class="linkbtn" onclick="ganFicha(${madre.id})">${esc(madre.cod)}</a>`):''}
-   </div>
+   ${ganPasaporteHTML(a)}
    ${ret?`<div class="note" style="margin-bottom:12px;border-left-color:var(--amber)">En retiro por medicamento hasta el ${fmtFecha(ret)}: no vender para consumo antes de esa fecha.</div>`:''}
    ${act?`<div class="gan-acts">
      <button class="btn sm" onclick="ganPesoUno(${id})">${gic('scale')}Pesar</button>
@@ -9329,9 +9406,7 @@ function ganFicha(id){
      <button class="btn sm" onclick="ganSalidaModal('V',[${id}])">${gic('out')}Vender</button>
      <button class="btn sm" onclick="ganSalidaModal('M',[${id}])">Muerte</button>
    </div>`:''}
-   <div class="sec-title" style="margin-top:6px">Datos<span class="ln"></span></div>
-   ${ganFormHTML(a,'gf')}
-   ${crias.length?`<div class="sec-title" style="margin-top:18px">Crías (${crias.length})<span class="ln"></span></div><div class="gan-codes">${crias.map(c=>`<span class="gan-code" onclick="ganFicha(${c.id})"><b>${esc(c.cod)}</b> ${c.sexo||''} · ${fmtFecha(c.nac)}${c.estado!=='A'?' · '+(c.estado==='V'?'vendido':'muerto'):''}</span>`).join('')}</div>`:''}
+   <details class="gan-pp-edit"><summary>Editar datos del animal</summary>${ganFormHTML(a,'gf')}</details>
    <div class="sec-title" style="margin-top:18px">Historial<span class="ln"></span></div>
    ${ev.length?`<div class="gan-tl">${ev.map(e=>`<div class="gan-tl-it"><span class="tnum">${fmtFecha(e.f)}</span><div>${ganEvTexto(e,id)}</div>${(e.a===id&&e.t!=='parto')||(e.t==='san')?`<button class="iconbtn" title="Eliminar" onclick="ganEvDel(${e.id},${id})">${ic('trash')}</button>`:''}</div>`).join('')}</div>`:'<p style="color:var(--muted)">Sin eventos registrados.</p>'}
    <div style="margin-top:18px;text-align:right"><button class="btn sm ghost" style="color:var(--red)" onclick="ganDelAnimal(${id})">${ic('trash')}Eliminar animal</button></div>`;
@@ -9343,7 +9418,7 @@ function ganFicha(id){
     Object.assign(a,{cod:d.cod,chip:d.chip,nac:d.nac,sexo:d.sexo,lote:d.lote,raza:d.raza,madre:d.madre,padre:d.padre,notas:d.notas});
     if(d.lote&&!GAN.lotes.includes(d.lote))GAN.lotes.push(d.lote);
     await ganSave();closeModal();render();toast('Cambios guardados');}}]);
-  ganFotoCargar(id);
+  ganPasaporteFotos(a);
 }
 function ganEvDel(evId,animalId){
   const e=GAN.eventos.find(x=>x.id===evId);if(!e)return;
@@ -10576,6 +10651,62 @@ document.addEventListener('pointerdown',e=>{
   document.querySelectorAll('.gan-ls-pop:not([hidden])').forEach(p=>{p.hidden=true;const inp=document.getElementById(p.id.replace(/_pop$/,''));
     if(inp&&!inp.readOnly){if(!inp.value.trim()&&inp.dataset.prev!=null)inp.value=inp.dataset.prev;inp.readOnly=true;}});
 },true);
+
+
+
+/* ===================== PASAPORTE DEL ANIMAL ===================== */
+function ganChipFmt(c){c=String(c||'').replace(/\s/g,'');return c?c.replace(/(\d{3})(?=\d)/g,'$1 '):'';}
+function ganMrz(a){
+  const t=s=>ganKey(s).toUpperCase().replace(/ /g,'<');
+  const l1=('FLE<'+t(a.cod)+'<<'+(a.chip||'').replace(/\D/g,'')+'<'+(a.sexo||'X')+'<'+(a.nac||'').replace(/-/g,'')).padEnd(44,'<').slice(0,44);
+  const l2=(t(a.lote||'SIN LOTE')+'<<'+t(a.raza||'')+'<<'+t((a.madre&&ganById(a.madre)||{}).cod||'')).padEnd(44,'<').slice(0,44);
+  return l1+'\n'+l2;
+}
+function ganMiniAv(x){return `<span class="gan-av gan-av-mini" data-id="${x.id}">${ganFotoPh()}</span>`;}
+function ganPasaporteHTML(a){
+  const madre=a.madre?ganById(a.madre):null;
+  const crias=GAN.animales.filter(x=>x.madre===a.id).sort((x,y)=>(y.nac||'').localeCompare(x.nac||''));
+  const r=a.sexo==='H'?ganRepro(a):null;const p=ganUltPeso(a.id);
+  const ri=ganRangoIdx(a.nac);
+  const est=a.estado==='A'?['En la finca','ok']:a.estado==='V'?['Vendido','v']:a.estado==='M'?['Muerto','m']:['Salida','v'];
+  const sexo=a.sexo==='H'?'<span class="gan-pp-sx h">♀ Hembra</span>':a.sexo==='M'?'<span class="gan-pp-sx m">♂ Macho</span>':'';
+  const campo=(l,v,sub,cls)=>`<div class="gan-pp-f ${cls||''}"><span>${l}</span><b>${v||'—'}</b>${sub?`<i>${sub}</i>`:''}</div>`;
+  const kid=c=>`<div class="gan-pp-kid" onclick="ganFicha(${c.id})">${ganMiniAv(c)}<div><b>${esc(c.cod)}</b><span>${c.sexo==='H'?'♀':c.sexo==='M'?'♂':''} ${ganEdadTxt(c.nac)}</span>${c.estado!=='A'?`<em>${c.estado==='V'?'Vendido':c.estado==='M'?'Muerto':'Salida'}</em>`:`<span>${esc(c.lote||'')}</span>`}</div></div>`;
+  return `<div class="gan-pp">
+    <div class="gan-pp-top">${typeof LOGO_ESTRELLA!=='undefined'?`<img src="${LOGO_ESTRELLA}" alt="">`:''}<div><span>Frutas La Estrella · Ganadería</span><b>Pasaporte del animal</b></div><em class="gan-pp-st ${est[1]}">${est[0]}</em></div>
+    <div class="gan-pp-main">
+      <div class="gan-pp-foto">
+        <div class="gan-av-box"><button type="button" class="gan-av" data-id="${a.id}" onclick="ganFotoClick(${a.id})" aria-label="Foto del animal">${ganFotoPh()}</button>
+          <button type="button" class="gan-av-cam" title="Tomar foto" aria-label="Tomar foto" onclick="ganFotoTomar(${a.id},true)">${gic('camera')}</button></div>
+        <div class="gan-av-hint" data-id="${a.id}" ${a.foto?'style="display:none"':''}><a class="linkbtn" onclick="ganFotoTomar(${a.id},false)">Elegir de la galería</a></div>
+      </div>
+      <div class="gan-pp-id">
+        <span class="gan-pp-l">Número de animal</span>
+        <div class="gan-pp-num tnum">${esc(a.cod)}</div>
+        <span class="gan-pp-l">Código del chip</span>
+        <div class="gan-pp-chip tnum">${a.chip?esc(ganChipFmt(a.chip)):'<i>Sin chip</i>'}</div>
+        <div class="gan-pp-tags">${sexo}${r&&r.st?`<span class="gan-pp-sx r">${esc(r.lbl)}</span>`:''}</div>
+      </div>
+    </div>
+    <div class="gan-pp-grid">
+      ${campo('Lote',esc(a.lote||''),'','big')}
+      ${campo('Raza',esc(a.raza||''))}
+      ${campo('Edad',ganEdadTxt(a.nac).replace('—',''),ri>=0?GAN_RANGOS[ri].n:'')}
+      ${campo('Fecha de nacimiento',a.nac?fmtFecha(a.nac):'')}
+      ${madre?`<div class="gan-pp-f gan-pp-link" onclick="ganFicha(${madre.id})"><span>Madre</span><div class="gan-pp-mom">${ganMiniAv(madre)}<b>${esc(madre.cod)}</b></div><i>${esc(madre.lote||'')}${madre.estado!=='A'?' · '+(madre.estado==='V'?'vendida':'muerta'):''}</i></div>`:campo('Madre',esc(a.madreCod||''))}
+      ${campo('Padre / toro',esc(a.padre||''))}
+      ${p?campo('Último peso',ganNum(p.kg)+' kg',fmtFecha(p.f)):''}
+      ${r&&r.fpp?campo('Parto probable',fmtFecha(r.fpp)):''}
+      ${a.estado!=='A'&&a.fsal?campo('Fecha de salida',fmtFecha(a.fsal)):''}
+    </div>
+    ${a.sexo==='H'&&crias.length?`<div class="gan-pp-hijos"><span class="gan-pp-l">Hijos (${crias.length})</span><div class="gan-pp-kids">${crias.map(kid).join('')}</div></div>`:''}
+    <div class="gan-pp-mrz" aria-hidden="true">${esc(ganMrz(a)).replace('\n','<br>')}</div>
+  </div>`;
+}
+function ganPasaporteFotos(a){
+  const ids=new Set([a.id]);GAN.animales.forEach(x=>{if(x.madre===a.id)ids.add(x.id);});if(a.madre)ids.add(a.madre);
+  ids.forEach(id=>{const x=ganById(id);if(x&&x.foto)ganFotoCargar(id);});
+}
 
 
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing');const pa=document.getElementById('printArea');if(pa){pa.innerHTML='';if(pa._t){document.title=pa._t;pa._t=null;}}});
