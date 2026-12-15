@@ -8900,11 +8900,14 @@ function ganMeses(nac,ref){
 }
 function ganDiasEntre(a,b){if(!a||!b)return null;return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);}
 function ganAddDias(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+Math.round(n));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function ganEdadTxt(nac){
-  if(!nac)return '—';const d=ganDiasEntre(nac,ganHoy());if(d<0)return '—';
-  const m=ganMeses(nac);if(m<1)return d+(d===1?' día':' días');if(m<12)return m+(m===1?' mes':' meses');
-  const y=Math.floor(m/12),r=m%12;return y+(y===1?' año':' años')+(r?' '+r+' m':'');
+/* días que pasaron después de cumplir los meses completos (respeta meses de 28, 30 y 31 días) */
+function ganDiasSobrantes(nac,ref,m){
+  const a=new Date(nac+'T00:00:00');const y=a.getFullYear(),mo=a.getMonth()+m;
+  const ult=new Date(y,mo+1,0).getDate();const ancla=new Date(y,mo,Math.min(a.getDate(),ult));
+  return Math.round((new Date(ref+'T00:00:00')-ancla)/86400000);
 }
+/* menores de 1 año: meses y días · desde 1 año: años y meses */
+function ganEdadTxt(nac){const t=ganEdadTxtRef(nac,ganHoy());return t||'—';}
 function ganRangoIdx(nac){const m=ganMeses(nac);if(m==null||m<0)return -1;return GAN_RANGOS.findIndex(r=>m>=r.a&&m<r.b);}
 function ganSexoTxt(s){return s==='H'?'Hembra':s==='M'?'Macho':'—';}
 function ganNum(v){return (Math.round((+v||0)*10)/10).toLocaleString('es-CO');}
@@ -10281,7 +10284,8 @@ async function ganFotoQuitar(id,btn){
 /* ===================== INFORMES DE GANADERÍA ===================== */
 function ganEdadTxtRef(nac,ref){
   if(!nac)return '';const d=ganDiasEntre(nac,ref);if(d<0)return '';const m=ganMeses(nac,ref);
-  if(m<1)return d+(d===1?' día':' días');if(m<12)return m+(m===1?' mes':' meses');const y=Math.floor(m/12),r=m%12;return y+(y===1?' año':' años')+(r?' '+r+' m':'');
+  if(m<1)return d+(d===1?' día':' días');
+  if(m<12){const r=ganDiasSobrantes(nac,ref,m);return m+(m===1?' mes':' meses')+(r>0?' '+r+(r===1?' día':' días'):'');}const y=Math.floor(m/12),r=m%12;return y+(y===1?' año':' años')+(r?' '+r+' m':'');
 }
 /* Columnas disponibles: v = texto en pantalla/PDF, c = valor para Excel, s = valor para ordenar, r = alinear a la derecha */
 const GAN_INF_COLS=[
