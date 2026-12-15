@@ -1069,6 +1069,9 @@ img{max-width:100%}
 .gan-ct-last.t-ok,.gan-ct-last.t-fin{border-left-color:var(--green)}
 .gan-ct-last.t-otro,.gan-ct-last.t-nuevo{border-left-color:var(--red)}
 .gan-ct-last.t-dup{border-left-color:var(--amber)}
+.gan-ct-last.tap{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.gan-ct-last.tap:active{background:var(--green-soft)}
+.gan-ct-ver{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--green-bright,var(--green));margin-top:4px}
 .gan-ct-man{display:flex;gap:8px;padding:14px 18px 18px}
 .gan-ct-man .input{flex:1;min-width:0}
 .gan-ct-tabs{flex-wrap:wrap}
@@ -9571,7 +9574,9 @@ function ganOnScan(code){
   if(GAN_CONT&&ui.view==='gan'&&ui.ganTab==='conteo'){
     const abierto=document.getElementById('overlay').classList.contains('show');
     const aviso=abierto&&document.querySelector('#overlay .gan-ct-aviso');
-    if(!abierto||aviso){if(aviso)closeModal();ganConteoMarcar(chip,false);return;}
+    const fichaC=abierto&&ui._ganFichaConteo;
+    const llenar=fichaC&&[...document.querySelectorAll('#overlay input[id$="_chip"]')].some(x=>!x.value.trim()&&x.closest('details[open]'));
+    if(!abierto||aviso||(fichaC&&!llenar)){if(abierto)closeModal();if(fichaC)ganConteoFin();ganConteoMarcar(chip,false);return;}
   }
   const ov=document.getElementById('overlay').classList.contains('show');
   if(ov){ /* un formulario abierto con el campo Chip vacío: lo llena */
@@ -9764,7 +9769,7 @@ function ganRenderConteo(){
      </div>
      <div class="gan-ct-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
      ${ganTandaHTML(C)}
-     <div class="gan-ct-last t-${L?L.t:'wait'}" aria-live="polite">${L?`<b>${esc(L.txt)}</b>${la&&L.t!=='nuevo'?`<span>${det(la)}${la.lote&&la.lote!==C.lote?' · lote '+esc(la.lote):''}</span>`:''}${la&&la.estado==='A'&&L.t!=='nuevo'?`<button class="btn sm gan-ct-cl" onclick="ganConteoCambiarLote(${la.id})">${gic('move')}Cambiar de lote</button>`:''}`:`<b>Esperando el primer chip…</b><span>${GAN_SCAN.ult?'Lector activo':'Empareja el lector por Bluetooth en modo teclado y escanea'}</span>`}</div>
+     <div class="gan-ct-last t-${L?L.t:'wait'} ${la&&L.t!=='nuevo'?'tap':''}" aria-live="polite" ${la&&L.t!=='nuevo'?`role="button" tabindex="0" onclick="ganConteoFicha(${la.id})"`:''}>${L?`<b>${esc(L.txt)}</b>${la&&L.t!=='nuevo'?`<span>${det(la)}${la.lote&&la.lote!==C.lote?' · lote '+esc(la.lote):''}</span><em class="gan-ct-ver">Toca para ver su pasaporte ›</em>`:''}${la&&la.estado==='A'&&L.t!=='nuevo'?`<button class="btn sm gan-ct-cl" onclick="event.stopPropagation();ganConteoCambiarLote(${la.id})">${gic('move')}Cambiar de lote</button>`:''}`:`<b>Esperando el primer chip…</b><span>${GAN_SCAN.ult?'Lector activo':'Empareja el lector por Bluetooth en modo teclado y escanea'}</span>`}</div>
      <div class="gan-ct-man"><input class="input tnum" id="gct_in" placeholder="Número o chip a mano" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();ganConteoManual();}"><button class="btn" onclick="ganConteoManual()">Marcar</button></div>
    </div>
    <div class="seg gan-ct-tabs" style="margin:14px 0 10px">${tab('faltan','Faltan',faltan)}${tab('ok','Verificados',ok)}${tab('todos','Todos',null)}${otros.length?tab('otros','De otro lote',otros.length):''}${C.nuevos.length?tab('nuevos','Sin registrar',C.nuevos.length):''}</div>
@@ -10707,6 +10712,53 @@ function ganPasaporteFotos(a){
   const ids=new Set([a.id]);GAN.animales.forEach(x=>{if(x.madre===a.id)ids.add(x.id);});if(a.madre)ids.add(a.madre);
   ids.forEach(id=>{const x=ganById(id);if(x&&x.foto)ganFotoCargar(id);});
 }
+
+
+
+/* ===== Conteo → pasaporte del animal y regreso al conteo =====
+   Tocar el aviso del último animal abre su pasaporte. Al cerrarlo, guardarlo o con el botón Atrás
+   del celular se vuelve al conteo tal como iba; solo cuenta si se cambió el lote o el estado del animal. */
+function ganConteoFicha(id){
+  if(!ganById(id))return;
+  if(!ui._ganFichaConteo){
+    ui._ganFichaConteo=true;ui._ganCtSnap=new Map(GAN.animales.map(a=>[a.id,(a.estado||'')+'|'+(a.lote||'')]));
+    try{history.pushState({ganFicha:1},'');ui._ganHist=true;}catch(e){ui._ganHist=false;}
+  }
+  ganFicha(id);
+}
+function ganConteoReconciliar(){
+  const C=GAN_CONT,snap=ui._ganCtSnap;ui._ganCtSnap=null;if(!C||!snap)return false;let cambio=false,txt='',lid=null;
+  snap.forEach((antes,id)=>{
+    const a=ganById(id);const ahora=a?(a.estado||'')+'|'+(a.lote||''):'X|';if(ahora===antes)return;
+    if(C.ids.includes(id)&&(!a||a.estado!=='A'||a.lote!==C.lote)){
+      C.ids=C.ids.filter(x=>x!==id);delete C.ok[id];delete C.man[id];delete C.otros[id];
+      if(a&&a.estado==='A')(C.sacados=C.sacados||{})[id]=a.lote||'';
+      cambio=true;lid=a?id:null;txt=a?(a.estado!=='A'?'El '+a.cod+' salió de la finca':'Animal '+a.cod+' pasado al lote '+(a.lote||'sin lote'))+' · el conteo queda en '+C.ids.length:'Se quitó un animal · el conteo queda en '+C.ids.length;
+    }else if(a&&a.estado==='A'&&a.lote===C.lote&&!C.ids.includes(id)){
+      C.ids.push(id);const visto=C.otros[id];if(visto)C.ok[id]=visto;delete C.otros[id];if(C.sacados)delete C.sacados[id];
+      cambio=true;lid=id;txt='Animal '+a.cod+' pasado al lote '+C.lote+(visto?' y contado':'')+' · el conteo queda en '+C.ids.length;
+    }else if(C.otros[id]&&(!a||a.estado!=='A')){delete C.otros[id];cambio=true;}
+  });
+  if(txt)C.last={t:'mov',id:lid,txt};
+  return cambio;
+}
+function ganConteoFin(){
+  if(!ui._ganFichaConteo)return;ui._ganFichaConteo=false;
+  if(ui._ganHist){ui._ganHist=false;ui._ganPopIgnore=true;try{history.back();}catch(e){ui._ganPopIgnore=false;}}
+  if(ganConteoReconciliar())ganConteoGuardar();
+  if(!GAN_CONT)return;
+  if(ui.view!=='gan'||ui.ganTab!=='conteo'){ui.view='gan';ui.ganTab='conteo';document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.view==='gan'));render();}
+  else ganRenderConteo();
+}
+(function(){
+  const cerrar=closeModal;
+  closeModal=function(){const r=cerrar.apply(this,arguments);
+    if(ui&&ui._ganFichaConteo)setTimeout(()=>{if(!document.getElementById('overlay').classList.contains('show'))ganConteoFin();},0);return r;};
+})();
+window.addEventListener('popstate',()=>{
+  if(ui._ganPopIgnore){ui._ganPopIgnore=false;return;}
+  if(ui._ganHist){ui._ganHist=false;ganFotoVisorCerrar&&ganFotoVisorCerrar();if(document.getElementById('overlay').classList.contains('show'))closeModal();else ganConteoFin();}
+});
 
 
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing');const pa=document.getElementById('printArea');if(pa){pa.innerHTML='';if(pa._t){document.title=pa._t;pa._t=null;}}});
