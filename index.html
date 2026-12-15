@@ -1083,6 +1083,9 @@ img{max-width:100%}
 .gan-ct-ck.warn{border-color:var(--red);color:var(--red)}
 .gan-ct-row.ok .gan-ct-ck{background:var(--green);border-color:var(--green);color:#fff}
 .gan-ct-row.ok b{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.gan-ct-aviso{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--surface2)}
+.gan-ct-aviso b{display:block;font-size:17px;color:var(--ink)}
+.gan-ct-aviso span:not(.gan-ct-ck){font-size:12.5px;color:var(--muted)}
 .gan-ct-tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--muted)}
 .gan-lote-ct{padding:0 18px 16px;font-size:12.5px;color:var(--muted)}
 .gan-lote-ct b{color:var(--ink)}
@@ -9403,7 +9406,11 @@ function ganOnScan(code){
   const prueba=document.getElementById('glr_last');
   if(prueba){prueba.innerHTML=ganPruebaTxt(chip,a);ganBeep(a?'ok':'err');return;}
   /* conteo de lote en pantalla */
-  if(GAN_CONT&&ui.view==='gan'&&ui.ganTab==='conteo'&&!document.getElementById('overlay').classList.contains('show')){ganConteoMarcar(chip,false);return;}
+  if(GAN_CONT&&ui.view==='gan'&&ui.ganTab==='conteo'){
+    const abierto=document.getElementById('overlay').classList.contains('show');
+    const aviso=abierto&&document.querySelector('#overlay .gan-ct-aviso');
+    if(!abierto||aviso){if(aviso)closeModal();ganConteoMarcar(chip,false);return;}
+  }
   const ov=document.getElementById('overlay').classList.contains('show');
   if(ov){ /* un formulario abierto con el campo Chip vacío: lo llena */
     const f=[...document.querySelectorAll('#overlay input[id$="_chip"]')].find(x=>!x.value.trim());
@@ -9484,8 +9491,31 @@ function ganConteoMarcar(t,manual){
   }else{
     if(!C.otros[a.id])C.otros[a.id]=Date.now();
     C.last={t:'otro',id:a.id,txt:'El '+a.cod+(a.estado!=='A'?' figura como vendido o muerto':a.lote?' es del lote '+a.lote:' no tiene lote')};ganBeep('err');
+    ganConteoGuardar();ganRenderConteo();
+    if(a.estado==='A')ganConteoPreguntar(a.id);
+    return;
   }
   ganConteoGuardar();ganRenderConteo();
+}
+function ganConteoPreguntar(id){
+  const C=GAN_CONT,a=ganById(id);if(!C||!a)return;const tot=C.ids.length;
+  showModal('Este animal es de otro lote',`<div class="gan-ct-aviso"><span class="gan-ct-ck warn">!</span><div><b class="tnum">Animal ${esc(a.cod)}</b><span>${esc([ganEdadTxt(a.nac),a.sexo==='H'?'Hembra':a.sexo==='M'?'Macho':'',a.raza].filter(x=>x&&x!=='—').join(' · '))}</span></div></div>
+    <p style="margin-top:14px;line-height:1.5">Está registrado ${a.lote?`en el lote <b>${esc(a.lote)}</b>`:'<b>sin lote</b>'}. ¿Quieres que ahora haga parte del lote <b>${esc(C.lote)}</b>?</p>
+    <p style="color:var(--muted);margin-top:8px;font-size:13px">Si lo agregas, el conteo pasa de ${tot} a ${tot+1} animales y queda contado.</p>`,
+   [{label:'No, dejarlo en '+(a.lote||'su lugar'),cls:'btn',fn:closeModal},
+    {label:'Sí, agregarlo a '+C.lote,cls:'btn primary',fn:async()=>{await ganConteoAgregar([id]);closeModal();}}]);
+}
+/* pasa animales al lote del conteo: traslado registrado, suben el total y quedan contados */
+async function ganConteoAgregar(ids){
+  const C=GAN_CONT;if(!C)return 0;const hoy=ganHoy();let n=0;
+  ids.map(ganById).filter(a=>a&&a.estado==='A'&&!C.ids.includes(a.id)).forEach(a=>{
+    if(a.lote!==C.lote){GAN.eventos.push({id:ganNewId(),t:'tras',a:a.id,f:hoy,de:a.lote||'',para:C.lote});a.lote=C.lote;}
+    C.ids.push(a.id);C.ok[a.id]=C.otros[a.id]||Date.now();delete C.otros[a.id];n++;});
+  if(!n)return 0;
+  const f=C.ids.length-Object.keys(C.ok).length;const a1=n===1?ganById(ids[0]):null;
+  C.last={t:f?'ok':'fin',id:a1?a1.id:undefined,txt:(n===1?'Animal '+a1.cod+' agregado al lote '+C.lote+' y contado':n+' animales agregados al lote '+C.lote+' y contados')+(f?'':' · ¡Lote completo!')};
+  ganBeep(f?'ok':'fin');
+  await ganSave();await ganConteoGuardar();ganRenderConteo();return n;
 }
 function ganConteoToggle(id){
   const C=GAN_CONT;if(!C)return;const a=ganById(id);if(!a)return;
@@ -9526,9 +9556,7 @@ function ganRenderConteo(){
 function ganConteoPasar(){
   const C=GAN_CONT;if(!C)return;const as=Object.keys(C.otros).map(Number).map(ganById).filter(a=>a&&a.estado==='A');if(!as.length)return;
   confirmModal('Pasar al lote '+esc(C.lote),`${as.length} animal(es) quedarán en el lote <b>${esc(C.lote)}</b> y contarán como verificados: ${as.map(a=>esc(a.cod)).join(', ')}.`,async()=>{
-    const hoy=ganHoy();as.forEach(a=>{GAN.eventos.push({id:ganNewId(),t:'tras',a:a.id,f:hoy,de:a.lote||'',para:C.lote});a.lote=C.lote;if(!C.ids.includes(a.id))C.ids.push(a.id);C.ok[a.id]=C.otros[a.id];delete C.otros[a.id];});
-    C.last={t:'ok',txt:as.length+' animal(es) pasados al lote '+C.lote};C.filtro='faltan';
-    await ganSave();await ganConteoGuardar();closeModal();renderGan();toast('Traslado hecho');});
+    C.filtro='faltan';await ganConteoAgregar(as.map(a=>a.id));closeModal();renderGan();toast('Traslado hecho');});
 }
 function ganConteoResumenTxt(){
   const C=GAN_CONT;const ok=C.ids.filter(id=>C.ok[id]).length;const falt=C.ids.filter(id=>!C.ok[id]).map(ganById).filter(Boolean);
