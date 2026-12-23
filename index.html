@@ -176,6 +176,17 @@ td.r,th.r{text-align:right}
 .so-tx b em{font-style:normal;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--green2);background:var(--green-soft);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;font-family:var(--body,inherit)}
 .so-tx span{font-size:12.5px;color:var(--muted);line-height:1.45}
 .so-go{width:18px;height:18px;color:var(--muted);flex:0 0 18px}
+.emp-grps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.emp-grp{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.emp-grp b{font-size:11px;background:var(--surface3,rgba(255,255,255,.08));border-radius:999px;padding:1px 7px}
+.emp-grp.on{border-color:var(--green);background:var(--green-soft);color:var(--green2)}
+.emp-tab td,.emp-tab th{white-space:nowrap}
+.emp-tab th.c,.emp-tab td.c{text-align:center;padding-left:3px;padding-right:3px}
+.emp-sub{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.emp-m{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:10.5px;font-weight:700;background:var(--surface2);color:transparent}
+.emp-m.q1{background:color-mix(in srgb,var(--green) 45%,transparent);color:var(--ink)}
+.emp-m.q2{background:var(--green);color:#fff}
+.emp-m.q3{background:var(--green2);color:#0c1611}
 .chip.fav{background:var(--green-soft);color:var(--green2);font-weight:600}
 .fav-note{display:flex;gap:9px;align-items:flex-start;background:var(--green-soft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:8px}
 .fav-note svg{width:16px;height:16px;flex:0 0 16px;color:var(--green2);margin-top:1px}
@@ -4930,12 +4941,14 @@ function empPagoOf(name){if(!CFG.empPago)return{};if(CFG.empPago[name])return CF
 function renderNomina(){
   if(ui.nomView==='edit')return renderNomEditor();
   if(ui.nomView==='consol')return nominaConsol();
+  if(ui.nomView==='emps')return nominaEmpleados();
   return nominaList();
 }
 function nominaList(){
   document.getElementById('topctl').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" onclick="omrGenModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Planilla imprimible</button>
     <button class="btn" onclick="omrReadModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Leer planilla (foto o PDF)</button>
+    <button class="btn" onclick="ui.nomView='emps';renderNomina()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Empleados del año</button>
     <button class="btn" onclick="ui.nomView='consol';renderNomina()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Consolidado anual</button>
     <button class="btn primary" onclick="newQuincena()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nueva quincena</button></div>`;
   const list=NOMINAS.slice().sort((a,b)=>(b.hasta||'').localeCompare(a.hasta||''));
@@ -5227,6 +5240,75 @@ function nominaConsol(){
    <div class="note">Costo de nómina (bruto) por finca y mes, calculado desde las quincenas registradas. Cifras abreviadas (k = mil, M = millón); la columna Total muestra el valor exacto.</div>`;
 }
 
+/* ===== EMPLEADOS DEL AÑO: desde cuándo aparece cada uno en las quincenas ===== */
+function nomEmpKey(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();}
+function nomEmpleadosData(year){
+  const noms=NOMINAS.filter(n=>n.year==year).sort((a,b)=>(a.hasta||'').localeCompare(b.hasta||''));
+  const map={};
+  noms.forEach((nom,qi)=>{(nom.entries||[]).forEach(e=>{
+    const k=nomEmpKey(e.emp);if(!k)return;
+    const worked=[];(e.dias||[]).forEach((d,di)=>{if(d&&d.j&&!/asist/i.test(d.j)&&nomTar(nom,d.j)>0)worked.push({f:addDaysISO(nom.desde,di),fi:d.fi||''});});
+    if(!worked.length)return; /* estaba en la lista pero no trabajó ningún día */
+    const x=map[k]||(map[k]={k,names:{},qs:[],dias:0,first:null,last:null,meses:Array(12).fill(0),fin:{}});
+    x.names[e.emp]=(x.names[e.emp]||0)+1;x.qs.push(qi);x.dias+=worked.length;x.meses[nom.mes]++;
+    worked.forEach(w=>{if(!x.first||w.f<x.first)x.first=w.f;if(!x.last||w.f>x.last)x.last=w.f;if(w.fi)x.fin[w.fi]=(x.fin[w.fi]||0)+1;});
+    if(!x.firstQ||nom.hasta<x.firstQ.hasta)x.firstQ=nom;if(!x.lastQ||nom.hasta>x.lastQ.hasta)x.lastQ=nom;
+  });});
+  const rows=Object.values(map).map(x=>{
+    const name=Object.entries(x.names).sort((a,b)=>b[1]-a[1])[0][0];
+    const qs=[...new Set(x.qs)].sort((a,b)=>a-b);const span=qs[qs.length-1]-qs[0]+1;
+    const nMeses=x.meses.filter(v=>v>0).length;
+    const fi=Object.entries(x.fin).sort((a,b)=>b[1]-a[1])[0];
+    return{name,first:x.first,last:x.last,firstQ:x.firstQ,lastQ:x.lastQ,nq:qs.length,faltas:span-qs.length,dias:x.dias,meses:x.meses,nMeses,fi:fi?fi[0]:'',todo:qs.length===noms.length};
+  });
+  return{noms,rows};
+}
+function nomQLabel(n){return n?`Q${n.q} ${MES_ABV[n.mes]}`:'';}
+function nominaEmpleados(){
+  const years=[...new Set(NOMINAS.map(n=>n.year))].sort();
+  if(!ui.nomYear)ui.nomYear=years[years.length-1]||new Date().getFullYear();
+  const Y=ui.nomYear;const{noms,rows}=nomEmpleadosData(Y);
+  const sort=ui.nomEmpSort||'ingreso';
+  const sorters={ingreso:(a,b)=>a.first.localeCompare(b.first)||a.name.localeCompare(b.name),meses:(a,b)=>b.nMeses-a.nMeses||b.nq-a.nq||a.name.localeCompare(b.name),nombre:(a,b)=>a.name.localeCompare(b.name),reciente:(a,b)=>b.first.localeCompare(a.first)||a.name.localeCompare(b.name)};
+  const grp=ui.nomEmpGrp||'';const L=rows.filter(r=>!grp||(grp==='todo'?r.todo:String(r.nMeses)===grp)).sort(sorters[sort]||sorters.ingreso);
+  const mesesConNom=new Set(noms.map(n=>n.mes)).size;
+  const cnt={};rows.forEach(r=>cnt[r.nMeses]=(cnt[r.nMeses]||0)+1);const nTodo=rows.filter(r=>r.todo).length;
+  document.getElementById('topctl').innerHTML=`<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+    <button class="btn" onclick="ui.nomView='list';renderNomina()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Volver</button>
+    <div class="field"><label>Año</label><select class="input" onchange="ui.nomYear=+this.value;ui.nomEmpGrp='';renderNomina()">${(years.length?years:[Y]).map(y=>`<option ${Y==y?'selected':''}>${y}</option>`).join('')}</select></div>
+    <div class="field"><label>Ordenar por</label><select class="input" onchange="ui.nomEmpSort=this.value;renderNomina()">${[['ingreso','Fecha de ingreso'],['reciente','Ingreso más reciente'],['meses','Más meses'],['nombre','Nombre']].map(([v,t])=>`<option value="${v}" ${sort===v?'selected':''}>${t}</option>`).join('')}</select></div>
+    <button class="btn" onclick="printNomEmpleados()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</button></div>`;
+  const C=document.getElementById('content');
+  if(!noms.length){C.innerHTML=`<div class="card"><div class="empty"><p>No hay quincenas registradas en ${Y}.</p></div></div>`;return;}
+  const chip=(v,t,n)=>`<button class="emp-grp ${grp===v?'on':''}" onclick="ui.nomEmpGrp='${v}';renderNomina()">${t}<b>${n}</b></button>`;
+  const grpKeys=Object.keys(cnt).map(Number).sort((a,b)=>b-a);
+  C.innerHTML=`
+   <div class="grid kpis">
+     <div class="card kpi"><div class="lab">Empleados en ${Y}</div><div class="val tnum">${rows.length}</div><div class="meta">trabajaron al menos un día</div></div>
+     <div class="card kpi"><div class="lab">Quincenas registradas</div><div class="val tnum">${noms.length}</div><div class="meta">${mesesConNom} mes(es) · ${nomQLabel(noms[0])} a ${nomQLabel(noms[noms.length-1])}</div></div>
+     <div class="card kpi"><div class="lab pos">En todas las quincenas</div><div class="val tnum pos">${nTodo}</div><div class="meta">sin faltar a ninguna</div></div>
+   </div>
+   <div class="emp-grps">${chip('','Todos',rows.length)}${nTodo?chip('todo','Todas las quincenas',nTodo):''}${grpKeys.map(k=>chip(String(k),k===1?'1 mes':k+' meses',cnt[k])).join('')}</div>
+   <div class="card"><div class="tablewrap"><table class="matrix emp-tab"><thead><tr><th>Empleado</th><th>Ingreso</th><th>Último día</th><th class="r">Meses</th><th class="r">Quincenas</th><th class="r">Días</th>${MES_ABV.map(m=>`<th class="c">${m}</th>`).join('')}</tr></thead>
+   <tbody>${L.map(r=>`<tr>
+     <td><b>${esc(r.name)}</b>${r.fi?`<div class="emp-sub"><span class="fdot"><i style="background:${fincaColor(r.fi)}"></i>${esc(r.fi)}</span></div>`:''}</td>
+     <td class="tnum">${fmtFecha(r.first)}<div class="emp-sub">${nomQLabel(r.firstQ)}</div></td>
+     <td class="tnum">${fmtFecha(r.last)}<div class="emp-sub">${nomQLabel(r.lastQ)}</div></td>
+     <td class="r tnum"><b>${r.nMeses}</b></td>
+     <td class="r tnum">${r.nq} <span class="emp-sub">de ${noms.length}</span>${r.faltas?`<div class="emp-sub" style="color:var(--amber)">faltó ${r.faltas}</div>`:''}</td>
+     <td class="r tnum">${r.dias}</td>
+     ${r.meses.map((v,i)=>`<td class="c"><span class="emp-m q${Math.min(v,3)}" title="${MES_FULL[i]}: ${v} quincena(s)">${v||''}</span></td>`).join('')}
+   </tr>`).join('')}</tbody></table></div></div>
+   <div class="note"><b>Ingreso</b> es el primer día que el empleado trabajó en ${Y} según las quincenas (y en qué quincena fue); <b>Último día</b>, el más reciente. <b>Meses</b> cuenta en cuántos meses aparece en alguna quincena; <b>Quincenas</b>, en cuántas de las ${noms.length} quincenas del año trabajó al menos un día («faltó» = quincenas sin trabajar entre su ingreso y su último día). Los cuadros de cada mes muestran cuántas quincenas de ese mes trabajó. Debajo del nombre va la finca donde más días trabajó en el año.</div>`;
+}
+function printNomEmpleados(){
+  const Y=ui.nomYear;const{noms,rows}=nomEmpleadosData(Y);const sort=ui.nomEmpSort||'ingreso';
+  const sorters={ingreso:(a,b)=>a.first.localeCompare(b.first)||a.name.localeCompare(b.name),meses:(a,b)=>b.nMeses-a.nMeses||b.nq-a.nq||a.name.localeCompare(b.name),nombre:(a,b)=>a.name.localeCompare(b.name),reciente:(a,b)=>b.first.localeCompare(a.first)||a.name.localeCompare(b.name)};
+  const grp=ui.nomEmpGrp||'';const L=rows.filter(r=>!grp||(grp==='todo'?r.todo:String(r.nMeses)===grp)).sort(sorters[sort]||sorters.ingreso);
+  const head=`<div class="rep-head"><div><div class="rh-brand">${REP_MARK}Frutas La Estrella · Empleados del año</div><h2>Empleados ${Y}</h2><div class="rh-sub">${noms.length} quincenas · ${nomQLabel(noms[0])} a ${nomQLabel(noms[noms.length-1])}${grp?` · ${grp==='todo'?'en todas las quincenas':grp+(grp==='1'?' mes':' meses')}`:''}</div></div><div class="rh-meta"><b>${L.length} empleado(s)</b><br>Emitido ${fmtFecha(todayISO())}</div></div>`;
+  const body=`<div class="report-sec"><table><thead><tr><th>Empleado</th><th>Finca frecuente</th><th>Ingreso</th><th>Último día</th><th class="r">Meses</th><th class="r">Quincenas</th><th class="r">Días</th>${MES_ABV.map(m=>`<th class="r">${m}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.fi||'—')}</td><td class="tnum">${fmtFecha(r.first)} (${nomQLabel(r.firstQ)})</td><td class="tnum">${fmtFecha(r.last)}</td><td class="r tnum"><b>${r.nMeses}</b></td><td class="r tnum">${r.nq}/${noms.length}${r.faltas?` · faltó ${r.faltas}`:''}</td><td class="r tnum">${r.dias}</td>${r.meses.map(v=>`<td class="r tnum">${v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  printIsolated(head+body,'Empleados '+Y,`@page{size:portrait;margin:9mm 7mm}.report-sec th{font-size:7px!important;padding:4px 3px!important;white-space:nowrap}.report-sec td{font-size:8px!important;padding:3px 3px!important}`);
+}
 function nomWeekTable(nom,e,start,label){
   let rows='';
   for(let di=start;di<start+7;di++){const d=e.dias[di];const date=addDaysISO(nom.desde,di);const dn=dowOf(date);const val=nomTar(nom,d.j);
