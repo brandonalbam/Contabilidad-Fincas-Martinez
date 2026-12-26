@@ -176,6 +176,20 @@ td.r,th.r{text-align:right}
 .so-tx b em{font-style:normal;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--green2);background:var(--green-soft);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;font-family:var(--body,inherit)}
 .so-tx span{font-size:12.5px;color:var(--muted);line-height:1.45}
 .so-go{width:18px;height:18px;color:var(--muted);flex:0 0 18px}
+.pay-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.emp-grp.due.on{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.emp-grp.ok.on{border-color:var(--green);background:var(--green-soft);color:var(--green2)}
+.emp-card.pay-ok{box-shadow:inset 4px 0 0 var(--green)}
+.emp-card.pay-due{box-shadow:inset 4px 0 0 var(--red)}
+.emp-card.pay-ok .emp-head .nn{color:var(--green2)}
+.pay-row{margin-top:7px}
+.pay-pill{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+.pay-pill svg{width:14px;height:14px}
+.pay-pill small{font-weight:500;opacity:.8;margin-left:2px}
+.pay-pill.ok{background:var(--green-soft);color:var(--green2);border-color:color-mix(in srgb,var(--green) 55%,transparent)}
+.pay-pill.due{background:var(--red-soft);color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+.chip.due{background:var(--red-soft);color:var(--red);font-weight:600}
+.chip.okp{background:var(--green-soft);color:var(--green2);font-weight:600}
 .emp-grps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .emp-grp{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
 .emp-grp b{font-size:11px;background:var(--surface3,rgba(255,255,255,.08));border-radius:999px;padding:1px 7px}
@@ -4958,7 +4972,7 @@ function nominaList(){
     return `<div class="card nom-card"><div class="nom-head">
       <div class="nm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><div><div class="nn">${MES_FULL[n.mes]} ${n.year} · Quincena ${n.q}</div><div class="ss">${fmtFecha(n.desde)} — ${fmtFecha(n.hasta)} · ${n.entries.length} empleado(s) · ${nf} finca(s)</div></div></div>
       <div style="text-align:right"><div class="tnum" style="font-family:var(--display);font-size:18px;font-weight:600">${fmt(t.bruto)}</div>
-      <span class="chip ${n.estado==='enviada'?'pay':'pend'}">${n.estado==='enviada'?'Enviada a movimientos':'Abierta'}</span></div>
+      <span class="chip ${n.estado==='enviada'?'pay':'pend'}">${n.estado==='enviada'?'Enviada a movimientos':'Abierta'}</span>${(ps=>ps.total?` <span class="chip ${ps.nPend?'due':'okp'}">${ps.nPend?`Se debe ${fmt(ps.mPend)} · ${ps.nPag}/${ps.total} pagados`:`✓ Todos pagados`}</span>`:'')(nomPagoStats(n))}</div>
       <div class="rowact"><button class="btn sm" onclick="openNom(${n.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Abrir</button>
       <button class="iconbtn" title="PDF de la quincena" onclick="printNomina(${n.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
       <button class="iconbtn del" title="Eliminar" onclick="deleteNom(${n.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>
@@ -5008,7 +5022,7 @@ function deleteNom(id){const nom=NOMINAS.find(x=>x.id===id);
 }
 function renderNomEditor(){
   const nom=NOMINAS.find(x=>x.id===ui.nomId);if(!nom){ui.nomView='list';return nominaList();}
-  const t=nomTotals(nom),ft=nomFincaTotals(nom);
+  const t=nomTotals(nom),ft=nomFincaTotals(nom),ps=nomPagoStats(nom);const pf=ui.nomPagoF||'';
   const avail=CFG.empleados.filter(e=>!nom.entries.some(x=>x.emp===e));
   document.getElementById('topctl').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">
      <button class="btn" onclick="ui.nomView='list';renderNomina()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Volver</button>
@@ -5025,6 +5039,8 @@ function renderNomEditor(){
      <div class="card kpi"><div class="lab">Total bruto</div><div class="val tnum" style="font-size:20px">${fmt(t.bruto)}</div></div>
      <div class="card kpi"><div class="lab">Préstamos</div><div class="val tnum neg" style="font-size:20px">${fmt(t.prest)}</div></div>
      <div class="card kpi"><div class="lab">Neto a pagar</div><div class="val tnum" style="font-size:20px">${fmt(t.neto)}</div></div>
+     <div class="card kpi"><div class="lab pos">Ya pagado</div><div class="val tnum pos" style="font-size:20px">${fmt(ps.mPag)}</div><div class="meta">${ps.nPag} de ${ps.total} empleado(s)</div></div>
+     <div class="card kpi"><div class="lab" style="color:var(--red)">Se debe</div><div class="val tnum" style="font-size:20px;color:var(--red)">${fmt(ps.mPend)}</div><div class="meta">${ps.nPend} empleado(s) sin pagar</div></div>
    </div>
    <div class="grid nom-edit-grid">
      <div>
@@ -5032,6 +5048,7 @@ function renderNomEditor(){
          <h2 style="font-family:var(--display);font-size:15px">Empleados de la quincena</h2>
          <button class="btn sm primary" onclick="addEmpModal(${nom.id})" ${avail.length?'':'disabled style="opacity:.5"'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Agregar empleado</button></div>
        ${nom.entries.length>1?`<div class="search" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" placeholder="Buscar trabajador en esta quincena…" value="${esc(ui.nomQ||'')}" oninput="ui.nomQ=this.value;nomFilter(this.value)" autocomplete="off"></div>`:''}
+       ${ps.total?`<div class="pay-bar"><button class="emp-grp ${pf===''?'on':''}" onclick="nomSetPagoF('')">Todos<b>${nom.entries.length}</b></button><button class="emp-grp due ${pf==='due'?'on':''}" onclick="nomSetPagoF('due')">Se debe<b>${ps.nPend}</b></button><button class="emp-grp ok ${pf==='ok'?'on':''}" onclick="nomSetPagoF('ok')">Pagados<b>${ps.nPag}</b></button>${ps.nPend?`<button class="btn sm" style="margin-left:auto" onclick="nomPagarTodos(${nom.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Marcar todos pagados</button>`:''}</div>`:''}
        ${nom.entries.length?nom.entries.map((e,i)=>empRow(nom,e,i)).join(''):`<div class="card"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Agrega los empleados que trabajaron esta quincena</span></div></div>`}
      </div>
      <div class="card panel" style="position:sticky;top:84px">
@@ -5043,17 +5060,17 @@ function renderNomEditor(){
        ${nom.estado==='enviada'?`<div class="note" style="margin-top:10px">Ya enviada: ${nom.movIds.length} egreso(s) creados en Movimientos. Si reenvías, se reemplazan por los valores actuales.</div>`:`<div class="note" style="margin-top:10px">Al enviar se crea un egreso de nómina por cada finca, con fecha ${fmtFecha(nom.hasta)} y categoría «${esc(nomCat())}».</div>`}
      </div>
    </div>`;
-  if(ui.nomQ)nomFilter(ui.nomQ);
+  if(ui.nomQ||ui.nomPagoF)nomFilter(ui.nomQ||'');
 }
 function empRow(nom,e,i){
   const bruto=entryBruto(e),neto=entryNeto(e),open=ui.nomExp.has(i);
-  const pg=empPagoOf(e.emp);
+  const pg=empPagoOf(e.emp);const owes=neto>0;const paid=owes&&!!e.pagado;const pay=owes?(paid?'ok':'due'):'none';
   const jOpts=sel=>CFG.jornadas.map(j=>`<option ${sel===j.l?'selected':''} value="${esc(j.l)}">${esc(j.l)}</option>`).join('');
   const fOpts=sel=>`<option value="">—</option>`+CFG.fincas.map(f=>`<option ${sel===f?'selected':''}>${esc(f)}</option>`).join('');
-  return `<div class="card emp-card" data-emp="${esc((e.emp||'').toLowerCase())}">
+  return `<div class="card emp-card pay-${pay}" data-emp="${esc((e.emp||'').toLowerCase())}" data-pay="${pay}">
     <div class="emp-head" onclick="toggleEmp(${i})">
-      <span class="av" style="background:${fincaColor(e.emp)}">${esc((e.emp[0]||'·').toUpperCase())}</span>
-      <div class="nmb"><div class="nn">${esc(e.emp)}</div><div class="ss">Bruto ${fmt(bruto)} · Neto ${fmt(neto)}${e.prestamo?' · préstamo '+fmt(e.prestamo):''}</div>${(pg.medio||pg.cuenta)?`<div class="ss" style="color:var(--green2)">${esc(pg.medio||'')}${pg.medio&&pg.cuenta?' · ':''}${esc(pg.cuenta||'')}</div>`:''}</div>
+      <span class="av" style="background:${paid?'var(--green)':fincaColor(e.emp)}">${paid?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg>':esc((e.emp[0]||'·').toUpperCase())}</span>
+      <div class="nmb"><div class="nn">${esc(e.emp)}</div><div class="ss">Bruto ${fmt(bruto)} · Neto ${fmt(neto)}${e.prestamo?' · préstamo '+fmt(e.prestamo):''}</div>${(pg.medio||pg.cuenta)?`<div class="ss" style="color:var(--green2)">${esc(pg.medio||'')}${pg.medio&&pg.cuenta?' · ':''}${esc(pg.cuenta||'')}</div>`:''}${owes?`<div class="pay-row"><button class="pay-pill ${pay}" title="${paid?'Toca para marcarlo como pendiente':'Toca para marcarlo como pagado'}" onclick="event.stopPropagation();nomTogglePago(${nom.id},${i})">${paid?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Pagado${e.pagadoF?`<small>${fmtFecha(e.pagadoF).slice(0,5)}</small>`:''}`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12" y2="16.6"/></svg>Se debe`}</button></div>`:''}</div>
       <span class="chev ${open?'open':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
       <button class="iconbtn" title="PDF del empleado" onclick="event.stopPropagation();printEmpleadoNomina(${nom.id},${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
       <button class="iconbtn del" title="Quitar" onclick="event.stopPropagation();removeEmp(${nom.id},${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
@@ -5077,8 +5094,20 @@ function empRow(nom,e,i){
       </div></div>`:''}
   </div>`;
 }
+/* ===== PAGO A CADA EMPLEADO DE LA QUINCENA (e.pagado / e.pagadoF) ===== */
+function nomPagoStats(nom){let nPag=0,nPend=0,mPag=0,mPend=0,nSin=0;
+  nom.entries.forEach(e=>{const n=entryNeto(e);if(n<=0){nSin++;return;}if(e.pagado){nPag++;mPag+=n;}else{nPend++;mPend+=n;}});
+  return{nPag,nPend,mPag,mPend,nSin,total:nPag+nPend};}
+async function nomTogglePago(id,i){const nom=NOMINAS.find(x=>x.id===id);const e=nom&&nom.entries[i];if(!e)return;
+  e.pagado=!e.pagado;if(e.pagado)e.pagadoF=todayISO();else delete e.pagadoF;
+  await persistNom();const y=window.scrollY;renderNomina();window.scrollTo(0,y);
+  toast(e.pagado?`${e.emp}: pagado ✓`:`${e.emp}: vuelve a quedar pendiente`);}
+function nomPagarTodos(id){const nom=NOMINAS.find(x=>x.id===id);const st=nomPagoStats(nom);if(!st.nPend){toast('No hay pagos pendientes');return;}
+  confirmModal('Marcar todos como pagados',`Se marcarán como <b>pagados</b> los ${st.nPend} empleado(s) que faltan, por <b>${fmt(st.mPend)}</b>.`,async()=>{
+    nom.entries.forEach(e=>{if(entryNeto(e)>0&&!e.pagado){e.pagado=true;e.pagadoF=todayISO();}});await persistNom();closeModal();renderNomina();toast('Todos quedaron pagados ✓');});}
+function nomSetPagoF(f){ui.nomPagoF=f;const y=window.scrollY;renderNomina();window.scrollTo(0,y);}
 function toggleEmp(i){if(ui.nomExp.has(i))ui.nomExp.delete(i);else ui.nomExp.add(i);renderNomina();}
-function nomFilter(q){q=(q||'').trim().toLowerCase();document.querySelectorAll('#content .emp-card').forEach(c=>{c.style.display=(!q||(c.dataset.emp||'').includes(q))?'':'none';});}
+function nomFilter(q){q=(q||'').trim().toLowerCase();const pf=ui.nomPagoF||'';document.querySelectorAll('#content .emp-card').forEach(c=>{const okQ=!q||(c.dataset.emp||'').includes(q);const okP=!pf||c.dataset.pay===pf;c.style.display=(okQ&&okP)?'':'none';});}
 async function setDay(id,i,di,k,v){const nom=NOMINAS.find(x=>x.id===id);nom.entries[i].dias[di][k]=v;nom.entries[i].dias[di].set=1;await persistNom();renderNomina();}
 const WHEEL_ITEM=46;
 function jornadasWheel(){const num=l=>{const q=l.match(/([\d]+(?:[.,]\d+)?)/);return q?parseFloat(q[1].replace(',','.')):0;};
@@ -5330,7 +5359,7 @@ function fincaFrecHTML(ff){return ff?`<span class="fdot"><i style="background:${
 function nominaStatementHTML(nom){
   const t=nomTotals(nom),ft=nomFincaTotals(nom);
   const empRows=nom.entries.slice().sort((a,b)=>a.emp.localeCompare(b.emp)).map((e,ix)=>{const b=entryBruto(e),n=entryNeto(e);const p=empPagoOf(e.emp);
-    return `<tr><td class="tnum" style="width:34px;color:#55645b;font-weight:700">${ix+1}</td><td>${esc(e.emp)}</td><td>${fincaFrecHTML(empFincaFrecuente(nom,e))}</td><td>${esc(p.medio||'—')}</td><td class="tnum">${esc(p.cuenta||'—')}</td><td class="r tnum">${fmt(b)}</td><td class="r tnum">${e.prestamo?fmt(e.prestamo):'—'}</td><td class="r tnum"><b>${fmt(n)}</b></td></tr>`;}).join('');
+    return `<tr><td class="tnum" style="width:34px;color:#55645b;font-weight:700">${ix+1}</td><td>${esc(e.emp)}</td><td>${fincaFrecHTML(empFincaFrecuente(nom,e))}</td><td>${esc(p.medio||'—')}</td><td class="tnum">${esc(p.cuenta||'—')}</td><td class="r tnum">${fmt(b)}</td><td class="r tnum">${e.prestamo?fmt(e.prestamo):'—'}</td><td class="r tnum"><b>${fmt(n)}</b></td><td style="white-space:nowrap">${n<=0?'—':e.pagado?'<b style="color:#1E7A45">✓ Pagado</b>':'<b style="color:#c8443a">Pendiente</b>'}</td></tr>`;}).join('');
   const fincaRows=Object.entries(ft).sort((a,b)=>b[1]-a[1]).map(([f,v])=>`<tr><td><span class="fdot"><i style="background:${fincaColor(f)}"></i>${esc(f)}</span></td><td class="r tnum"><b>${fmt(v)}</b></td><td class="r tnum" style="color:var(--muted)">${t.bruto?pct(v/t.bruto):'0%'}</td></tr>`).join('');
   return `
    <div class="rep-head"><div><div class="rh-brand">${REP_MARK}Frutas La Estrella · Nómina quincenal</div>
@@ -5345,8 +5374,8 @@ function nominaStatementHTML(nom){
      </div>
      <div class="sec-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Resumen por empleado<span class="ln"></span></div>
      <div class="card"><div class="tablewrap" style="border:none"><table>
-       <thead><tr><th style="width:34px">N°</th><th>Empleado</th><th>Finca frecuente</th><th>Medio de pago</th><th>N° de cuenta</th><th class="r">Sueldo bruto</th><th class="r">Préstamo</th><th class="r">Sueldo neto</th></tr></thead>
-       <tbody>${empRows}<tr style="border-top:2px solid var(--line)"><td colspan="5"><b>TOTALES</b></td><td class="r tnum"><b>${fmt(t.bruto)}</b></td><td class="r tnum"><b>${fmt(t.prest)}</b></td><td class="r tnum"><b>${fmt(t.neto)}</b></td></tr></tbody></table></div></div>
+       <thead><tr><th style="width:34px">N°</th><th>Empleado</th><th>Finca frecuente</th><th>Medio de pago</th><th>N° de cuenta</th><th class="r">Sueldo bruto</th><th class="r">Préstamo</th><th class="r">Sueldo neto</th><th>Pago</th></tr></thead>
+       <tbody>${empRows}<tr style="border-top:2px solid var(--line)"><td colspan="5"><b>TOTALES</b></td><td class="r tnum"><b>${fmt(t.bruto)}</b></td><td class="r tnum"><b>${fmt(t.prest)}</b></td><td class="r tnum"><b>${fmt(t.neto)}</b></td><td style="white-space:nowrap">${(ps=>ps.total?`<b style="color:#1E7A45">${ps.nPag}/${ps.total}</b>`:'')(nomPagoStats(nom))}</td></tr></tbody></table></div></div>
      <div class="sec-title" style="margin-top:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Consolidado de nómina por finca<span class="ln"></span></div>
      <div class="card"><div class="tablewrap" style="border:none"><table>
        <thead><tr><th>Finca</th><th class="r">Total nómina</th><th class="r">Participación</th></tr></thead>
