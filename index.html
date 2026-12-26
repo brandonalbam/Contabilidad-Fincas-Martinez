@@ -1607,7 +1607,7 @@ function applyCloud(d){
   PRESTAMOS=d.prestamos||[];PRESTAMOS.forEach(x=>{if(x.id>=preseq)preseq=x.id+1;});Store.set('prestamos',JSON.stringify(PRESTAMOS));
   if(d.mixdraft){const j=d.mixdraft;ui.mixHa=j.ha??'';ui.mixLxHa=j.lxha??200;ui.mixTank=j.tank??1000;ui.mixFinca=j.finca??'';ui.mixMode=j.mode||'fum';ui.mixTrees=j.trees??'';ui.cronoApplyK=j.applyK||'';ui.cronoApplyId=+j.applyId||0;ui.mixLines=(j.lines&&j.lines.length)?j.lines:[{n:'',d:'',u:'ml'}];Store.set('mixdraft',JSON.stringify(j));}
   seq=Math.max(0,...MOVS.map(m=>m.id||0))+1;nseq=Math.max(0,...NOMINAS.map(n=>n.id||0))+1;
-  normalizeNominaMonths();ensureMenosJornadas();snapshotNominaTarifas();if(migrateDaySet())Store.set('nominas',JSON.stringify(NOMINAS));
+  normalizeNominaMonths();ensureMenosJornadas();snapshotNominaTarifas();if(migrateDaySet()|migratePagoEnviadas())Store.set('nominas',JSON.stringify(NOMINAS));
   if(migrateFincaNames()){Store.set('dron',JSON.stringify(DRON));Store.set('crono',JSON.stringify(CRONO));Store.set('mixdraft',JSON.stringify({ha:ui.mixHa,lxha:ui.mixLxHa,tank:ui.mixTank,finca:ui.mixFinca,mode:ui.mixMode,trees:ui.mixTrees,lines:ui.mixLines}));}
   Store.set('config',JSON.stringify(CFG));Store.set('movimientos',JSON.stringify(MOVS));Store.set('nominas',JSON.stringify(NOMINAS));
 }
@@ -1699,7 +1699,7 @@ async function init(){
   const nm2=await Store.get('nominas'); NOMINAS=nm2?JSON.parse(nm2):[];
   NOMINAS.forEach(x=>{if(x.id>=nseq)nseq=x.id+1;});
   if(normalizeNominaMonths())await Store.set('nominas',JSON.stringify(NOMINAS));
-  if(migrateDaySet())await Store.set('nominas',JSON.stringify(NOMINAS));
+  if(migrateDaySet()|migratePagoEnviadas())await Store.set('nominas',JSON.stringify(NOMINAS));
   if(snapshotNominaTarifas())await Store.set('nominas',JSON.stringify(NOMINAS));
   const dr2=await Store.get('dron'); DRON=dr2?JSON.parse(dr2):[];
   DRON.forEach(x=>{if(x.id>=dseq)dseq=x.id+1;});
@@ -4920,6 +4920,9 @@ async function facturaEditSave(){
 /* ===== NÓMINA ===== */
 async function persistNom(){if(roGuard())return;await Store.set('nominas',JSON.stringify(NOMINAS));Cloud.schedulePush();}
 const jVal=l=>{const j=CFG.jornadas.find(x=>x.l===l);return j?+j.v||0:0;};
+/* Una sola vez por quincena: las que ya estaban enviadas a movimientos quedan con todos los empleados pagados */
+function migratePagoEnviadas(){let ch=false;(NOMINAS||[]).forEach(n=>{if(n.pagoMig)return;
+  if(n.estado==='enviada')n.entries.forEach(e=>{if(e.pagado===undefined&&entryNeto(e)>0)e.pagado=true;});n.pagoMig=1;ch=true;});return ch;}
 function migrateDaySet(){let ch=false;(NOMINAS||[]).forEach(n=>{if(n.daySetMig)return;n.entries.forEach(e=>{if(e.dias.some(d=>d&&d.j&&!/asist/i.test(d.j)))e.dias.forEach(d=>{if(d&&!d.set){d.set=1;}});});n.daySetMig=1;ch=true;});return ch;}
 function ensureMenosJornadas(){
   if(!Array.isArray(CFG.jornadas))return false;let ch=false;
@@ -5057,7 +5060,7 @@ function renderNomEditor(){
        <div style="display:flex;justify-content:space-between;padding:11px 0 0;font-weight:700;border-top:2px solid var(--line);margin-top:6px"><span>Total nómina</span><b class="tnum">${fmt(t.bruto)}</b></div>
        <button class="btn primary" style="width:100%;justify-content:center;margin-top:14px" onclick="sendNominaToMovs(${nom.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar a movimientos</button>
        <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="printNomina(${nom.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Descargar PDF de la quincena</button>
-       ${nom.estado==='enviada'?`<div class="note" style="margin-top:10px">Ya enviada: ${nom.movIds.length} egreso(s) creados en Movimientos. Si reenvías, se reemplazan por los valores actuales.</div>`:`<div class="note" style="margin-top:10px">Al enviar se crea un egreso de nómina por cada finca, con fecha ${fmtFecha(nom.hasta)} y categoría «${esc(nomCat())}».</div>`}
+       ${nom.estado==='enviada'?`<div class="note" style="margin-top:10px">Ya enviada: ${nom.movIds.length} egreso(s) creados en Movimientos. Si reenvías, se reemplazan por los valores actuales.</div>`:`<div class="note" style="margin-top:10px">Al enviar se crea un egreso de nómina por cada finca, con fecha ${fmtFecha(nom.hasta)} y categoría «${esc(nomCat())}», y todos los empleados quedan marcados como pagados.</div>`}
      </div>
    </div>`;
   if(ui.nomQ||ui.nomPagoF)nomFilter(ui.nomQ||'');
@@ -5250,10 +5253,13 @@ async function sendNominaToMovs(id){
     if(nom.movIds&&nom.movIds.length)MOVS=MOVS.filter(m=>!nom.movIds.includes(m.id));
     const ids=[];
     fincas.forEach(([f,v])=>{const mid=seq++;MOVS.push({id:mid,f:nom.hasta,fi:f,t:'E',c:cat,d:`Nómina ${MES_FULL[nom.mes]} ${nom.year} · Quincena ${nom.q}`,u:'',q:1,pu:Math.round(v),tot:Math.round(v),e:'P',ab:0,fa:'',co:''});ids.push(mid);});
-    nom.movIds=ids;nom.estado='enviada';await persistMovs();await persistNom();closeModal();renderNomina();toast(`Enviado: ${ids.length} egreso(s) en Movimientos`);
+    nom.movIds=ids;nom.estado='enviada';
+    /* enviada a movimientos = nómina pagada: todos los empleados con algo por cobrar quedan como pagados */
+    nom.entries.forEach(e=>{if(entryNeto(e)>0&&!e.pagado){e.pagado=true;e.pagadoF=todayISO();}});nom.pagoMig=1;
+    await persistMovs();await persistNom();closeModal();renderNomina();toast(`Enviado: ${ids.length} egreso(s) en Movimientos · empleados marcados como pagados ✓`);
   };
-  if(nom.estado==='enviada'&&nom.movIds.length)confirmModal('Reenviar a movimientos',`Esta quincena ya generó ${nom.movIds.length} egreso(s) en Movimientos. Se eliminarán y se crearán de nuevo con los valores actuales. ¿Continuar?`,doSend);
-  else confirmModal('Enviar a movimientos',`Se crearán ${fincas.length} egreso(s) de nómina (uno por finca) con fecha ${fmtFecha(nom.hasta)} en la sección Movimientos, por un total de ${fmt(fincas.reduce((a,[,v])=>a+v,0))}. ¿Continuar?`,doSend);
+  if(nom.estado==='enviada'&&nom.movIds.length)confirmModal('Reenviar a movimientos',`Esta quincena ya generó ${nom.movIds.length} egreso(s) en Movimientos. Se eliminarán y se crearán de nuevo con los valores actuales, y todos los empleados quedarán marcados como <b>pagados</b>. ¿Continuar?`,doSend);
+  else confirmModal('Enviar a movimientos',`Se crearán ${fincas.length} egreso(s) de nómina (uno por finca) con fecha ${fmtFecha(nom.hasta)} en la sección Movimientos, por un total de ${fmt(fincas.reduce((a,[,v])=>a+v,0))}, y todos los empleados quedarán marcados como <b>pagados</b>. ¿Continuar?`,doSend);
 }
 function nominaConsol(){
   const years=[...new Set(NOMINAS.map(n=>n.year))].sort();
