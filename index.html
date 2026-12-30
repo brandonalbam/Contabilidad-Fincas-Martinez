@@ -2520,7 +2520,7 @@ async function setFincaAlias(f,v){if(!CFG.fincaAlias)CFG.fincaAlias={};CFG.finca
 /* ===== DICTADO DE NÓMINA (habla natural) ===== */
 const NV_DOW={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
 const NV_DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-function nvDays(nom){return Array.from({length:14},(_,i)=>{const iso=addDaysISO(nom.desde,i);return{i,iso,dow:new Date(iso+'T00:00:00').getDay(),dom:+iso.slice(8,10)};});}
+function nvDays(nom){return Array.from({length:nomNDias(nom)},(_,i)=>{const iso=addDaysISO(nom.desde,i);return{i,iso,dow:new Date(iso+'T00:00:00').getDay(),dom:+iso.slice(8,10)};});}
 let NV_STATIC_LEX=null;
 function nvCommon(w){if(!NV_STATIC_LEX){NV_STATIC_LEX=new Set(VZ_LEX_WORDS.split(' ').map(x=>vzNorm(x)));}return NV_STATIC_LEX.has(w);}
 const NV_KEY=/^(lunes|martes|miercoles|jueves|viernes|sabado|sabados|domingo|domingos|semana|quincena|medio|media|medios|medias|mediodia|completo|completa|horas?|extras?|menos|finca|todos?|todas?|dia|dias|hoy|ayer|antier|el|la|los|las|de|del|y|a|al|en|con|no|vino|falto)$/;
@@ -2780,7 +2780,7 @@ async function nvApply(){
   vzStop();const res=nvParse(t.value,nom,nvOpts());if(!res.order.length){toast('No se identificó ningún empleado');return;}
   const noAs=omrJLabel(null);let nDays=0;
   res.order.forEach(name=>{const r=res.emps[name];let e=nom.entries.find(x=>x.emp===name);
-    if(!e){e={emp:name,prestamo:0,dias:Array.from({length:14},()=>({j:noAs,fi:''}))};nom.entries.push(e);}
+    if(!e){e={emp:name,prestamo:0,dias:Array.from({length:nomNDias(nom)},()=>({j:noAs,fi:''}))};nom.entries.push(e);}
     Object.entries(r.days).forEach(([i,v])=>{e.dias[+i]={j:v.j,fi:v.fi||'',set:1};nDays++;});
     if(r.prestamo)e.prestamo=r.prestamo.add?(+e.prestamo||0)+r.prestamo.v:r.prestamo.v;});
   await persistNom();ui._vzOnUpdate=null;closeModal();renderNomina();
@@ -4967,13 +4967,14 @@ function nominaList(){
     <button class="btn" onclick="omrReadModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Leer planilla (foto o PDF)</button>
     <button class="btn" onclick="ui.nomView='emps';renderNomina()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Empleados del año</button>
     <button class="btn" onclick="ui.nomView='consol';renderNomina()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Consolidado anual</button>
+    <button class="btn" onclick="newNominaDias()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h3"/></svg>Nómina por días</button>
     <button class="btn primary" onclick="newQuincena()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nueva quincena</button></div>`;
   const list=NOMINAS.slice().sort((a,b)=>(b.hasta||'').localeCompare(a.hasta||''));
   const C=document.getElementById('content');
   if(!list.length){C.innerHTML=`<div class="card"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><b>Aún no hay quincenas registradas</b>Crea tu primera quincena para registrar la nómina por días, jornada y finca, y enviarla a Movimientos.</div></div>`;return;}
   C.innerHTML=list.map(n=>{const t=nomTotals(n);const nf=Object.keys(nomFincaTotals(n)).length;
     return `<div class="card nom-card"><div class="nom-head">
-      <div class="nm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><div><div class="nn">${MES_FULL[n.mes]} ${n.year} · Quincena ${n.q}</div><div class="ss">${fmtFecha(n.desde)} — ${fmtFecha(n.hasta)} · ${n.entries.length} empleado(s) · ${nf} finca(s)</div></div></div>
+      <div class="nm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><div><div class="nn">${MES_FULL[n.mes]} ${n.year} · ${nomTitle(n)}</div><div class="ss">${fmtFecha(n.desde)} — ${fmtFecha(n.hasta)} · ${n.entries.length} empleado(s) · ${nf} finca(s)</div></div></div>
       <div style="text-align:right"><div class="tnum" style="font-family:var(--display);font-size:18px;font-weight:600">${fmt(t.bruto)}</div>
       <span class="chip ${n.estado==='enviada'?'pay':'pend'}">${n.estado==='enviada'?'Enviada a movimientos':'Abierta'}</span>${(ps=>ps.total?` <span class="chip ${ps.nPend?'due':'okp'}">${ps.nPend?`Se debe ${fmt(ps.mPend)} · ${ps.nPag}/${ps.total} pagados`:`✓ Todos pagados`}</span>`:'')(nomPagoStats(n))}</div>
       <div class="rowact"><button class="btn sm" onclick="openNom(${n.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Abrir</button>
@@ -4985,7 +4986,37 @@ function nominaList(){
    y su número es el orden dentro de ese mes (la 1.ª que termina en diciembre = Q1, la siguiente = Q2…). */
 const NOM_DOW=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 function nomDow(iso){return NOM_DOW[new Date(iso+'T00:00:00').getDay()];}
-function nomAutoQ(hasta,exceptId){const y=+hasta.slice(0,4),m=+hasta.slice(5,7)-1;return NOMINAS.filter(n=>n.id!==exceptId&&n.year===y&&n.mes===m&&(n.hasta||'')<hasta).length+1;}
+function nomAutoQ(hasta,exceptId){const y=+hasta.slice(0,4),m=+hasta.slice(5,7)-1;return NOMINAS.filter(n=>n.id!==exceptId&&n.tipo!=='dias'&&n.year===y&&n.mes===m&&(n.hasta||'')<hasta).length+1;}
+/* ===== NÓMINA POR DÍAS (rango libre: p. ej. 3 días) — tipo:'dias', ndias ===== */
+function nomEsDias(n){return n&&n.tipo==='dias';}
+function nomNDias(n){if(n&&n.ndias)return n.ndias;if(n&&n.tipo==='dias'&&n.desde&&n.hasta)return Math.round((new Date(n.hasta+'T00:00:00')-new Date(n.desde+'T00:00:00'))/864e5)+1;return 14;}
+function nomTitle(n){if(nomEsDias(n)){const d=nomNDias(n);return `Nómina de ${d} día${d===1?'':'s'}`;}return `Quincena ${n.q}`;}
+function nomRangoDias(a,b){if(!a||!b)return 0;return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1;}
+function ndPreview(){const a=document.getElementById('nd_a').value,b=document.getElementById('nd_b').value;const el=document.getElementById('nd_prev');if(!el)return;
+  if(!a||!b){el.innerHTML='<span style="color:var(--muted)">Elige el primer y el último día.</span>';return;}
+  const n=nomRangoDias(a,b);if(n<1){el.innerHTML='<div class="fac-warn">El último día debe ser igual o posterior al primero.</div>';return;}
+  if(n>31){el.innerHTML='<div class="fac-warn">Máximo 31 días. Para periodos de dos semanas usa «Nueva quincena».</div>';return;}
+  const cruza=NOMINAS.filter(x=>x.desde<=b&&x.hasta>=a);const mes=MES_FULL[+b.slice(5,7)-1];
+  el.innerHTML=`<div class="nq-range"><div><span>Primer día</span><b class="tnum">${nomDow(a)} ${fmtFecha(a)}</b></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><div><span>Último día</span><b class="tnum">${nomDow(b)} ${fmtFecha(b)}</b></div></div>
+    <div class="nq-name"><b>Nómina de ${n} día${n===1?'':'s'}</b> · se cuenta en ${mes} ${b.slice(0,4)}</div>
+    ${cruza.length?`<div class="fac-warn" style="margin-top:8px">Esos días se cruzan con: ${cruza.map(x=>esc(MES_FULL[x.mes]+' '+x.year+' · '+nomTitle(x))).join(', ')}. Revisa que no estés pagando dos veces los mismos días.</div>`:''}`;}
+function newNominaDias(){
+  const t=todayISO();
+  showModal('Nómina por días',`
+   <div class="form-grid">
+     <div class="field"><label>Primer día</label><input class="input tnum" type="date" id="nd_a" value="${addDaysISO(t,-2)}" oninput="ndPreview()" onchange="ndPreview()"></div>
+     <div class="field"><label>Último día</label><input class="input tnum" type="date" id="nd_b" value="${t}" oninput="ndPreview()" onchange="ndPreview()"></div>
+     <div class="field full" id="nd_prev"></div>
+   </div>
+   <div class="note">Para pagar días sueltos fuera de una quincena normal (por ejemplo 3 días). Funciona igual que una quincena: agregas los empleados, marcas la jornada y la finca de cada día, la envías a Movimientos y sale su PDF. No cambia el número de las quincenas del mes.</div>`,
+   [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Crear nómina',cls:'btn primary',fn:async()=>{
+     const a=document.getElementById('nd_a').value,b=document.getElementById('nd_b').value;const n=nomRangoDias(a,b);
+     if(!a||!b){toast('Elige el primer y el último día');return;}if(n<1){toast('El último día debe ser igual o posterior al primero');return;}if(n>31){toast('Máximo 31 días');return;}
+     const nom={id:nseq++,year:+b.slice(0,4),mes:+b.slice(5,7)-1,q:0,tipo:'dias',ndias:n,desde:a,hasta:b,estado:'abierta',entries:[],movIds:[],tarifas:tarifasSnapshot(),daySetMig:1,pagoMig:1};
+     NOMINAS.push(nom);await persistNom();ui.nomView='edit';ui.nomId=nom.id;ui.nomExp=new Set();closeModal();renderNomina();toast(`Nómina de ${n} día${n===1?'':'s'} creada`);
+   }}]);
+  ndPreview();
+}
 function nomDefaultHasta(){const last=NOMINAS.slice().sort((a,b)=>(b.hasta||'').localeCompare(a.hasta||''))[0];
   if(last&&last.hasta)return addDaysISO(last.hasta,14);
   const t=todayISO();return addDaysISO(t,(7-new Date(t+'T00:00:00').getDay())%7);}
@@ -4993,7 +5024,7 @@ function nqPreview(){const h=document.getElementById('nq_h').value;const el=docu
   if(!h){el.innerHTML='<span style="color:var(--muted)">Elige el último día de la quincena.</span>';return;}
   const d=addDaysISO(h,-13),q=nomAutoQ(h),mes=MES_FULL[+h.slice(5,7)-1],y=+h.slice(0,4);
   if(!qs.dataset.touched){const mx=Math.max(3,q);qs.innerHTML=Array.from({length:mx},(_,i)=>`<option value="${i+1}">Quincena ${i+1}</option>`).join('');qs.value=String(q);}
-  const dup=NOMINAS.find(n=>n.hasta===h);const notSun=new Date(h+'T00:00:00').getDay()!==0;
+  const dup=NOMINAS.find(n=>n.hasta===h&&n.tipo!=='dias');const notSun=new Date(h+'T00:00:00').getDay()!==0;
   el.innerHTML=`<div class="nq-range"><div><span>Empieza</span><b class="tnum">${nomDow(d)} ${fmtFecha(d)}</b></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><div><span>Termina</span><b class="tnum">${nomDow(h)} ${fmtFecha(h)}</b></div></div>
     <div class="nq-name">${mes.charAt(0).toUpperCase()+mes.slice(1)} ${y} · <b>Quincena ${qs.value}</b>${String(q)===qs.value?` <span style="color:var(--muted);font-size:12px">${q===1?'(la primera que termina en '+mes.toLowerCase()+')':'(ya hay '+(q-1)+' antes en '+mes.toLowerCase()+')'}</span>`:''}</div>
     ${notSun?`<div class="fac-warn" style="margin-top:8px">Ese día es ${nomDow(h)}, no domingo. Normalmente la quincena termina el domingo de la semana 2.</div>`:''}
@@ -5010,7 +5041,7 @@ function newQuincena(){
    <div class="note">Pon el <b>domingo en que termina</b> la quincena y la app calcula sola el lunes en que empezó (13 días antes). Se contabiliza en el mes de ese domingo y se numera según cuántas quincenas de ese mes terminan antes: la primera que termina en diciembre es la <b>Quincena 1</b>, la siguiente la <b>Quincena 2</b>. Si hace falta, puedes cambiar el número a mano.</div>`,
    [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Crear quincena',cls:'btn primary',fn:async()=>{
      const hasta=document.getElementById('nq_h').value;if(!hasta){toast('Indica el último día de la quincena');return;}
-     const dup=NOMINAS.find(n=>n.hasta===hasta);if(dup){toast('Ya existe una quincena que termina ese día');return;}
+     const dup=NOMINAS.find(n=>n.hasta===hasta&&n.tipo!=='dias');if(dup){toast('Ya existe una quincena que termina ese día');return;}
      const q=+document.getElementById('nq_q').value||nomAutoQ(hasta);
      const d=addDaysISO(hasta,-13);
      const nom={id:nseq++,year:+hasta.slice(0,4),mes:+hasta.slice(5,7)-1,q,desde:d,hasta,estado:'abierta',entries:[],movIds:[],tarifas:tarifasSnapshot(),daySetMig:1};
@@ -5020,7 +5051,7 @@ function newQuincena(){
 }
 function openNom(id){ui.nomView='edit';ui.nomId=id;ui.nomExp=new Set();renderNomina();}
 function deleteNom(id){const nom=NOMINAS.find(x=>x.id===id);
-  confirmModal('Eliminar quincena',`Se eliminará la quincena ${MES_FULL[nom.mes]} ${nom.year} · Q${nom.q}.${nom.movIds&&nom.movIds.length?' Los egresos ya enviados a Movimientos NO se eliminan automáticamente.':''}`,async()=>{
+  confirmModal('Eliminar quincena',`Se eliminará la nómina ${MES_FULL[nom.mes]} ${nom.year} · ${nomTitle(nom)}.${nom.movIds&&nom.movIds.length?' Los egresos ya enviados a Movimientos NO se eliminan automáticamente.':''}`,async()=>{
     NOMINAS=NOMINAS.filter(x=>x.id!==id);await persistNom();closeModal();renderNomina();toast('Quincena eliminada');});
 }
 function renderNomEditor(){
@@ -5034,7 +5065,7 @@ function renderNomEditor(){
      <button class="btn primary" onclick="sendNominaToMovs(${nom.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar a movimientos</button></div>`;
   document.getElementById('content').innerHTML=`
    <div class="rep-head" style="margin-bottom:16px">
-     <div><div class="rh-brand">Nómina quincenal</div><h2>${MES_FULL[nom.mes]} ${nom.year} · Quincena ${nom.q}</h2><div class="rh-sub">${fmtFecha(nom.desde)} — ${fmtFecha(nom.hasta)}</div></div>
+     <div><div class="rh-brand">${nomEsDias(nom)?'Nómina por días':'Nómina quincenal'}</div><h2>${MES_FULL[nom.mes]} ${nom.year} · ${nomTitle(nom)}</h2><div class="rh-sub">${fmtFecha(nom.desde)} — ${fmtFecha(nom.hasta)}</div></div>
      <div class="rh-meta">Total bruto<br><b>${fmt(t.bruto)}</b><br>Neto a pagar ${fmt(t.neto)}</div>
    </div>
    <div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
@@ -5048,9 +5079,9 @@ function renderNomEditor(){
    <div class="grid nom-edit-grid">
      <div>
        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
-         <h2 style="font-family:var(--display);font-size:15px">Empleados de la quincena</h2>
+         <h2 style="font-family:var(--display);font-size:15px">Empleados de la ${nomEsDias(nom)?'nómina':'quincena'}</h2>
          <button class="btn sm primary" onclick="addEmpModal(${nom.id})" ${avail.length?'':'disabled style="opacity:.5"'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Agregar empleado</button></div>
-       ${nom.entries.length>1?`<div class="search" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" placeholder="Buscar trabajador en esta quincena…" value="${esc(ui.nomQ||'')}" oninput="ui.nomQ=this.value;nomFilter(this.value)" autocomplete="off"></div>`:''}
+       ${nom.entries.length>1?`<div class="search" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" placeholder="Buscar trabajador en esta ${nomEsDias(nom)?'nómina':'quincena'}…" value="${esc(ui.nomQ||'')}" oninput="ui.nomQ=this.value;nomFilter(this.value)" autocomplete="off"></div>`:''}
        ${ps.total?`<div class="pay-bar"><button class="emp-grp ${pf===''?'on':''}" onclick="nomSetPagoF('')">Todos<b>${nom.entries.length}</b></button><button class="emp-grp due ${pf==='due'?'on':''}" onclick="nomSetPagoF('due')">Se debe<b>${ps.nPend}</b></button><button class="emp-grp ok ${pf==='ok'?'on':''}" onclick="nomSetPagoF('ok')">Pagados<b>${ps.nPag}</b></button>${ps.nPend?`<button class="btn sm" style="margin-left:auto" onclick="nomPagarTodos(${nom.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Marcar todos pagados</button>`:''}</div>`:''}
        ${nom.entries.length?nom.entries.map((e,i)=>empRow(nom,e,i)).join(''):`<div class="card"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Agrega los empleados que trabajaron esta quincena</span></div></div>`}
      </div>
@@ -5082,11 +5113,11 @@ function empRow(nom,e,i){
       <div class="quickfill"><span class="ql">Llenado rápido:</span>
         <select class="input" id="qf_j_${i}">${jOpts('Jornada Completa')}</select>
         <select class="input" id="qf_f_${i}"><option value="">Finca…</option>${CFG.fincas.map(f=>`<option>${esc(f)}</option>`).join('')}</select>
-        <button class="btn sm" onclick="applyTpl(${nom.id},${i},'all')">Aplicar 14 días</button>
+        <button class="btn sm" onclick="applyTpl(${nom.id},${i},'all')">Aplicar ${e.dias.length} día${e.dias.length===1?'':'s'}</button>
         <button class="btn sm" onclick="applyTpl(${nom.id},${i},'week')">Lun a Sáb</button>
       </div>
       <div class="day-grid">${e.dias.map((d,di)=>{const date=addDaysISO(nom.desde,di),dn=dowOf(date);return `
-        <div class="day ${dn===0?'sun':''}"><div class="dlab">${DOW[dn]} ${+date.slice(8)}<span>${di<7?'S1':'S2'}</span></div>
+        <div class="day ${dn===0?'sun':''}"><div class="dlab">${DOW[dn]} ${+date.slice(8)}<span>${nomEsDias(nom)?(e.dias.length>7?'S'+(Math.floor(di/7)+1):''):(di<7?'S1':'S2')}</span></div>
           <button class="day-j ${jClass(d.j)}" onclick="openJornadaWheel(${nom.id},${i},${di})">${esc(jShort(d.j))}</button>
           <select class="input sm" onchange="setDay(${nom.id},${i},${di},'fi',this.value)">${fOpts(d.fi)}</select>
         </div>`;}).join('')}</div>
@@ -5240,7 +5271,7 @@ function addEmpModal(id){const nom=NOMINAS.find(x=>x.id===id);const avail=CFG.em
     <div class="note">Solo aparecen empleados que aún no están en esta quincena. La selección se conserva aunque cambies la búsqueda. Si falta alguien, agrégalo en Configuración › Empleados.</div>`,
    [{label:'Cancelar',cls:'btn',fn:closeModal},{label:'Agregar',cls:'btn primary',fn:async()=>{
      window.__aeSync();const opts=[...window.__aeSel];if(!opts.length){toast('Elige al menos un empleado');return;}
-     opts.forEach(v=>nom.entries.push({emp:v,prestamo:0,dias:Array.from({length:14},()=>({j:'No Asistió',fi:''}))}));
+     opts.forEach(v=>nom.entries.push({emp:v,prestamo:0,dias:Array.from({length:nomNDias(nom)},()=>({j:'No Asistió',fi:''}))}));
      ui.nomExp=new Set(opts.length===1?[nom.entries.length-1]:[]);await persistNom();closeModal();renderNomina();toast(opts.length+' empleado(s) agregado(s)');}}]);
   window.__aeSync=()=>{const sel=document.getElementById('ae_e');[...sel.options].forEach(o=>{if(o.selected)window.__aeSel.add(o.value);else window.__aeSel.delete(o.value);});document.getElementById('ae_count').textContent=window.__aeSel.size+' seleccionado(s)';};
   window.__aeRender=()=>{const q=(document.getElementById('ae_q').value||'').trim().toLowerCase();const sel=document.getElementById('ae_e');const list=window.__aeAvail.filter(e=>e.toLowerCase().includes(q));sel.innerHTML=list.map(e=>`<option ${window.__aeSel.has(e)?'selected':''}>${esc(e)}</option>`).join('');document.getElementById('ae_count').textContent=window.__aeSel.size+' seleccionado(s)';};
@@ -5252,7 +5283,7 @@ async function sendNominaToMovs(id){
   const doSend=async()=>{
     if(nom.movIds&&nom.movIds.length)MOVS=MOVS.filter(m=>!nom.movIds.includes(m.id));
     const ids=[];
-    fincas.forEach(([f,v])=>{const mid=seq++;MOVS.push({id:mid,f:nom.hasta,fi:f,t:'E',c:cat,d:`Nómina ${MES_FULL[nom.mes]} ${nom.year} · Quincena ${nom.q}`,u:'',q:1,pu:Math.round(v),tot:Math.round(v),e:'P',ab:0,fa:'',co:''});ids.push(mid);});
+    fincas.forEach(([f,v])=>{const mid=seq++;MOVS.push({id:mid,f:nom.hasta,fi:f,t:'E',c:cat,d:`Nómina ${MES_FULL[nom.mes]} ${nom.year} · ${nomTitle(nom)} (${fmtFecha(nom.desde)} – ${fmtFecha(nom.hasta)})`,u:'',q:1,pu:Math.round(v),tot:Math.round(v),e:'P',ab:0,fa:'',co:''});ids.push(mid);});
     nom.movIds=ids;nom.estado='enviada';
     /* enviada a movimientos = nómina pagada: todos los empleados con algo por cobrar quedan como pagados */
     nom.entries.forEach(e=>{if(entryNeto(e)>0&&!e.pagado){e.pagado=true;e.pagadoF=todayISO();}});nom.pagoMig=1;
@@ -5278,27 +5309,27 @@ function nominaConsol(){
 /* ===== EMPLEADOS DEL AÑO: desde cuándo aparece cada uno en las quincenas ===== */
 function nomEmpKey(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();}
 function nomEmpleadosData(year){
-  const noms=NOMINAS.filter(n=>n.year==year).sort((a,b)=>(a.hasta||'').localeCompare(b.hasta||''));
+  const all=NOMINAS.filter(n=>n.year==year).sort((a,b)=>(a.hasta||'').localeCompare(b.hasta||''));const noms=all.filter(n=>n.tipo!=='dias');
   const map={};
-  noms.forEach((nom,qi)=>{(nom.entries||[]).forEach(e=>{
+  all.forEach(nom=>{const qi=noms.indexOf(nom);(nom.entries||[]).forEach(e=>{
     const k=nomEmpKey(e.emp);if(!k)return;
     const worked=[];(e.dias||[]).forEach((d,di)=>{if(d&&d.j&&!/asist/i.test(d.j)&&nomTar(nom,d.j)>0)worked.push({f:addDaysISO(nom.desde,di),fi:d.fi||''});});
     if(!worked.length)return; /* estaba en la lista pero no trabajó ningún día */
     const x=map[k]||(map[k]={k,names:{},qs:[],dias:0,first:null,last:null,meses:Array(12).fill(0),fin:{}});
-    x.names[e.emp]=(x.names[e.emp]||0)+1;x.qs.push(qi);x.dias+=worked.length;x.meses[nom.mes]++;
+    x.names[e.emp]=(x.names[e.emp]||0)+1;if(qi>=0)x.qs.push(qi);x.dias+=worked.length;x.meses[nom.mes]++;
     worked.forEach(w=>{if(!x.first||w.f<x.first)x.first=w.f;if(!x.last||w.f>x.last)x.last=w.f;if(w.fi)x.fin[w.fi]=(x.fin[w.fi]||0)+1;});
     if(!x.firstQ||nom.hasta<x.firstQ.hasta)x.firstQ=nom;if(!x.lastQ||nom.hasta>x.lastQ.hasta)x.lastQ=nom;
   });});
   const rows=Object.values(map).map(x=>{
     const name=Object.entries(x.names).sort((a,b)=>b[1]-a[1])[0][0];
-    const qs=[...new Set(x.qs)].sort((a,b)=>a-b);const span=qs[qs.length-1]-qs[0]+1;
+    const qs=[...new Set(x.qs)].sort((a,b)=>a-b);const span=qs.length?qs[qs.length-1]-qs[0]+1:0;
     const nMeses=x.meses.filter(v=>v>0).length;
     const fi=Object.entries(x.fin).sort((a,b)=>b[1]-a[1])[0];
-    return{name,first:x.first,last:x.last,firstQ:x.firstQ,lastQ:x.lastQ,nq:qs.length,faltas:span-qs.length,dias:x.dias,meses:x.meses,nMeses,fi:fi?fi[0]:'',todo:qs.length===noms.length};
+    return{name,first:x.first,last:x.last,firstQ:x.firstQ,lastQ:x.lastQ,nq:qs.length,faltas:span-qs.length,dias:x.dias,meses:x.meses,nMeses,fi:fi?fi[0]:'',todo:noms.length>0&&qs.length===noms.length};
   });
   return{noms,rows};
 }
-function nomQLabel(n){return n?`Q${n.q} ${MES_ABV[n.mes]}`:'';}
+function nomQLabel(n){return n?(nomEsDias(n)?`${nomNDias(n)} días ${MES_ABV[n.mes]}`:`Q${n.q} ${MES_ABV[n.mes]}`):'';}
 function nominaEmpleados(){
   const years=[...new Set(NOMINAS.map(n=>n.year))].sort();
   if(!ui.nomYear)ui.nomYear=years[years.length-1]||new Date().getFullYear();
@@ -5346,7 +5377,7 @@ function printNomEmpleados(){
 }
 function nomWeekTable(nom,e,start,label){
   let rows='';
-  for(let di=start;di<start+7;di++){const d=e.dias[di];const date=addDaysISO(nom.desde,di);const dn=dowOf(date);const val=nomTar(nom,d.j);
+  for(let di=start;di<Math.min(start+7,e.dias.length);di++){const d=e.dias[di];const date=addDaysISO(nom.desde,di);const dn=dowOf(date);const val=nomTar(nom,d.j);
     rows+=`<tr class="${dn===0?'sunrow':''}"><td>${DOW[dn]} ${+date.slice(8)}</td><td>${esc(d.j)}</td><td>${esc(d.fi)||'—'}</td><td class="r tnum">${val?fmt(val):'—'}</td></tr>`;}
   return `<table class="mini"><thead><tr><th>${label}</th><th>Jornada</th><th>Finca</th><th class="r">Valor</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -5354,7 +5385,7 @@ function empPayslipHTML(nom,e){
   const b=entryBruto(e),n=entryNeto(e);
   return `<div class="payslip">
     <div class="payslip-head"><b>${esc(e.emp)}</b><span>Bruto <b class="tnum">${fmt(b)}</b> · Préstamo <b class="tnum">${fmt(e.prestamo||0)}</b> · Neto <b class="tnum" style="color:var(--green2)">${fmt(n)}</b></span></div>
-    <div class="payslip-weeks">${nomWeekTable(nom,e,0,'Semana 1')}${nomWeekTable(nom,e,7,'Semana 2')}</div>
+    <div class="payslip-weeks">${(()=>{const L=e.dias.length;if(L<=7)return nomWeekTable(nom,e,0,nomEsDias(nom)?'Día':'Semana 1');let h='';for(let st=0,k=1;st<L;st+=7,k++)h+=nomWeekTable(nom,e,st,'Semana '+k);return h;})()}</div>
   </div>`;
 }
 /* Finca donde más días trabajó el empleado en la quincena (días con jornada y finca; empate → la de mayor valor) */
@@ -5369,7 +5400,7 @@ function nominaStatementHTML(nom){
   const fincaRows=Object.entries(ft).sort((a,b)=>b[1]-a[1]).map(([f,v])=>`<tr><td><span class="fdot"><i style="background:${fincaColor(f)}"></i>${esc(f)}</span></td><td class="r tnum"><b>${fmt(v)}</b></td><td class="r tnum" style="color:var(--muted)">${t.bruto?pct(v/t.bruto):'0%'}</td></tr>`).join('');
   return `
    <div class="rep-head"><div><div class="rh-brand">${REP_MARK}Frutas La Estrella · Nómina quincenal</div>
-     <h2>${MES_FULL[nom.mes]} ${nom.year} · Quincena ${nom.q}</h2><div class="rh-sub">${fmtFecha(nom.desde)} — ${fmtFecha(nom.hasta)}</div></div>
+     <h2>${MES_FULL[nom.mes]} ${nom.year} · ${nomTitle(nom)}</h2><div class="rh-sub">${fmtFecha(nom.desde)} — ${fmtFecha(nom.hasta)}</div></div>
      <div class="rh-meta">Emitido<br><b>${fmtFecha(todayISO())}</b><br>${nom.entries.length} empleado(s)</div></div>
    <div class="report-sec">
      <div class="grid kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
@@ -5567,7 +5598,7 @@ function empleadoNominaHTML(nom,e){
     return `<tr class="${dn===0?'sunrow':''}"><td class="tnum">${fmtFecha(date)}</td><td style="text-transform:capitalize">${DOW[dn]}</td><td>${esc(d.j)}</td><td>${esc(d.fi)||'—'}</td><td class="r tnum">${val?fmt(val):'—'}</td></tr>`;}).join('');
   return `
    <div class="rep-head"><div><div class="rh-brand">${REP_MARK}Frutas La Estrella · Desprendible de nómina</div>
-     <h2>${esc(e.emp)}</h2><div class="rh-sub">${MES_FULL[nom.mes]} ${nom.year} · Quincena ${nom.q} · ${fmtFecha(nom.desde)} — ${fmtFecha(nom.hasta)}${(ff=>ff?` · Finca frecuente: ${esc(ff.fi)}${ff.n<ff.tot?` (${ff.n} de ${ff.tot} días)`:''}`:'')(empFincaFrecuente(nom,e))}</div></div>
+     <h2>${esc(e.emp)}</h2><div class="rh-sub">${MES_FULL[nom.mes]} ${nom.year} · ${nomTitle(nom)} · ${fmtFecha(nom.desde)} — ${fmtFecha(nom.hasta)}${(ff=>ff?` · Finca frecuente: ${esc(ff.fi)}${ff.n<ff.tot?` (${ff.n} de ${ff.tot} días)`:''}`:'')(empFincaFrecuente(nom,e))}</div></div>
      <div class="rh-meta">Emitido<br><b>${fmtFecha(todayISO())}</b></div></div>
    <div class="report-sec">
      ${(pago.medio||pago.cuenta)?`<div class="note" style="margin:0 0 14px;border-left-color:var(--blue)">Medio de pago: <b>${esc(pago.medio||'—')}</b> · N° de cuenta: <b>${esc(pago.cuenta||'—')}</b></div>`:''}
@@ -8874,7 +8905,7 @@ async function omrApply(){
     const sels=[...document.querySelectorAll(`.omr-j[data-r="${ri}"]`)];if(!sels.length)return;
     if(!name){if(sels.some(s=>!/asist/i.test(s.value)))skipped++;return;}
     let e=nom.entries.find(x=>x.emp===name);
-    if(!e){e={emp:name,prestamo:0,dias:Array.from({length:14},()=>({j:noAs,fi:''}))};nom.entries.push(e);}
+    if(!e){e={emp:name,prestamo:0,dias:Array.from({length:nomNDias(nom)},()=>({j:noAs,fi:''}))};nom.entries.push(e);}
     sels.forEach(s=>{const di=week*7+(+s.dataset.d);const j=s.value;
       if(!/asist/i.test(j)){e.dias[di]={j,fi:tpl.finca,set:1};applied++;}
       else if(e.dias[di]&&e.dias[di].fi===tpl.finca){e.dias[di]={j:noAs,fi:'',set:1};}});
