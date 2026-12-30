@@ -5163,14 +5163,15 @@ function renderWheelStep(){
   const date=addDaysISO(nom.desde,day),dn=dowOf(date);
   const opts=wheelOptions(mode),cur=wheelCurVal();
   const items=opts.map((o,idx)=>`<div class="wheel-item" data-idx="${idx}">${esc(o.label)}${o.sub?`<span class="wv">${o.sub}</span>`:''}</div>`).join('');
-  const step=day*2+(mode==='fi'?2:1), last=(day===13&&mode==='fi'), firstStep=(day===0&&mode==='j');
+  const nd=(e.dias||[]).length||14;/* días de esta nómina: 14 en una quincena, los elegidos en una nómina por días */
+  const step=day*2+(mode==='fi'?2:1), last=(day===nd-1&&mode==='fi'), firstStep=(day===0&&mode==='j');
   const ov=document.getElementById('overlay');
   ov.innerHTML=`<div class="modal" style="max-width:430px">
      <div class="modal-h"><h3>${esc(e.emp)}</h3><button class="iconbtn" onclick="closeWheel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
      <div class="modal-b" style="padding:10px 16px 16px">
        <div style="text-align:center;margin-bottom:2px"><div style="font-family:var(--display);font-size:16px;font-weight:700;text-transform:capitalize">${DOW[dn]} ${+date.slice(8)} · ${mode==='j'?'Tarifa del día':'Finca del día'}</div>
-       <div style="font-size:12px;color:var(--muted)">Día ${day+1} de 14 · ${mode==='j'?'1) jornada':'2) finca'}</div></div>
-       <div class="wheel-prog"><i style="width:${Math.round(step/28*100)}%"></i></div>
+       <div style="font-size:12px;color:var(--muted)">Día ${day+1} de ${nd} · ${mode==='j'?'1) jornada':'2) finca'}</div></div>
+       <div class="wheel-prog"><i style="width:${Math.round(step/(nd*2)*100)}%"></i></div>
        <div class="wheel-row" style="margin-top:10px">
          <button class="wheel-arrow" onclick="wheelNav(-1)" ${firstStep?'disabled':''} title="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
          <div class="wheel-wrap" style="flex:1"><div class="wheel-center"></div>
@@ -5205,7 +5206,8 @@ function wheelNav(dir){
   let{day,mode}=wheelCtx;
   if(dir>0){ if(mode==='j')mode='fi'; else {mode='j';day++;} }
   else { if(mode==='fi')mode='j'; else {mode='fi';day--;} }
-  if(day>13){closeWheel();toast('Quincena registrada');return;}
+  const wn=NOMINAS.find(x=>x.id===wheelCtx.id);const we=wn&&wn.entries[wheelCtx.i];const nd=(we&&we.dias&&we.dias.length)||14;
+  if(day>nd-1){closeWheel();toast(nomEsDias(wn)?'Nómina registrada':'Quincena registrada');return;}
   if(day<0){day=0;mode='j';}
   wheelCtx.day=day;wheelCtx.mode=mode;renderWheelStep();
 }
